@@ -1,141 +1,470 @@
-// search.js — search bar, AI interpret panel, results grid.
+/* Home page: the search box, the filters and the results list. */
+(function () {
+  'use strict';
 
-function cardHTML(p) {
-  const used = p.condition === 'Used';
-  const badge = p.featured
-    ? `<span class="badge featured">Partner stock</span>`
-    : `<span class="badge ${used ? 'used' : ''}">${p.condition || 'New'}</span>`;
+  var PH = window.PH;
+  var form = document.getElementById('searchForm');
+  var list = document.getElementById('resultList');
+  if (!PH || !form || !list) return;
 
-  // Per-product link comes from the live feed (p.url); fall back to shop homepage.
-  const url = p.url || SOURCE_URLS[p.src] || null;
+  var PAGE = 24;
+  var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-  // Real product image if present, else a quiet line-art placeholder.
-  const placeholder = `<span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V7M12 17v3.5M3.5 12H7M17 12h3.5"/></svg></span>`;
-  const visual = placeholder + (p.img
-    ? `<img class="card-img" src="${escapeHTML(p.img)}" alt="" loading="lazy" onerror="this.remove()"/>`
-    : '');
+  var input = document.getElementById('q');
+  var title = document.getElementById('resultsTitle');
+  var status = document.getElementById('resultsStatus');
+  var stateBox = document.getElementById('resultState');
+  var stockLine = document.getElementById('stockLine');
+  var terms = document.getElementById('quickTerms');
+  var fStock = document.getElementById('fStock');
+  var fMax = document.getElementById('fMax');
+  var fSort = document.getElementById('fSort');
+  var more = document.getElementById('more');
+  var moreBtn = document.getElementById('moreBtn');
+  var moreCount = document.getElementById('moreCount');
+  var legend = document.getElementById('legend');
+  var body = list.parentNode;
 
-  // Price, or "Enquire" for special-order/no-price items.
-  const priceBlock = p.price
-    ? `<div class="price">${escapeHTML(p.price)}<small>AED</small></div>`
-    : `<div class="price enquire">Enquire for price</div>`;
+  var catalogue = null;
+  var results = [];
+  var shown = PAGE;
+  var lastCount = null;
+  var state = { q: '', stock: false, max: null, sort: 'best' };
+  var retrying = false;
 
-  const arrow = `<svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg>`;
-  const linkLabel = p.community
-    ? (url ? 'Contact seller' + arrow : 'Community listing')
-    : url ? 'View on ' + escapeHTML(p.src) + arrow : 'View listing';
+  /* ---------- the page address holds the search, so it can be shared ---------- */
 
-  const inner = `
-    <div class="img">${badge}${visual}</div>
-    <div class="body">
-      <h4>${escapeHTML(p.n)}</h4>
-      <div class="src">${escapeHTML(p.src)}</div>
-      ${priceBlock}
-      <div class="card-link">${linkLabel}</div>
-    </div>`;
-  if (url) {
-    return `<a class="card" href="${url}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+  function readURL() {
+    var p = new URLSearchParams(location.search);
+    state.q = (p.get('q') || '').trim().slice(0, 120);
+    state.stock = p.get('stock') === '1';
+    var max = parseInt(String(p.get('max') || '').replace(/[^\d]/g, ''), 10);
+    state.max = max > 0 ? max : null;
+    var sort = p.get('sort');
+    state.sort = sort === 'low' || sort === 'high' ? sort : 'best';
   }
-  return `<div class="card">${inner}</div>`;
-}
 
-function renderResults(list) {
-  const grid = document.getElementById('resultsGrid');
-  grid.innerHTML = list.map(cardHTML).join('');
-  // Reveal the results section (hidden until the first search / build push).
-  const sec = document.getElementById('results-sec');
-  if (sec) sec.style.display = '';
-  // On mobile the grid starts collapsed to a preview; restore that on each new render.
-  grid.classList.add('collapsed');
-  const btn = document.getElementById('resultsMoreBtn');
-  if (btn) btn.style.display = '';
-  if (typeof updateDots === 'function') updateDots();
-}
+  /* The address this history entry had when its search was last finished (not merely typed). */
+  var settled = location.pathname + location.search;
 
-function quickSearch(q) {
-  document.getElementById('searchInput').value = q;
-  runSearch();
-}
+  /* how: "type" edits the address while someone is typing, "set" does the same for a filter and
+     counts as finished, "push" adds a new history entry so Back returns to the search before it. */
+  function writeURL(how) {
+    var p = new URLSearchParams();
+    if (state.q) p.set('q', state.q);
+    if (state.stock) p.set('stock', '1');
+    if (state.max) p.set('max', String(state.max));
+    if (state.sort !== 'best') p.set('sort', state.sort);
+    var qs = p.toString();
+    var url = location.pathname + (qs ? '?' + qs : '');
+    var now = location.pathname + location.search;
+    try {
+      if (how === 'push' && url !== settled) {
+        /* Typing has been rewriting this entry. Put its finished search back, then add the new one. */
+        if (now !== settled) history.replaceState(null, '', settled);
+        history.pushState(null, '', url);
+        settled = url;
+        return;
+      }
+      if (url !== now) history.replaceState(null, '', url);
+      if (how !== 'type') settled = url;
+    } catch (e) { /* the search still works */ }
+  }
 
-// Sources the scanning readout cycles through (cosmetic — conveys "sweeping everything").
-const SCAN_SOURCES = [
-  'Name-it Performance', 'Dubizzle Motors', 'OpenSooq', 'Facebook Marketplace',
-  'Sharjah parts souk', 'Instagram sellers', 'local workshops', 'partner shops'
-];
+  function syncControls() {
+    input.value = state.q;
+    fStock.checked = state.stock;
+    fMax.value = state.max ? PH.num(state.max) : '';
+    fSort.value = state.sort;
+  }
 
-function runSearch() {
-  const q = document.getElementById('searchInput').value.trim();
-  if (!q) return;
+  /* "coilovers under 8k" becomes the search "coilovers" with a maximum price of 8,000.
+     A bare number that reads as a model year ("e90 up to 2011") or is too small to be
+     a budget ("under 5 series") is left in the search as words. */
+  var BUDGET = /\b(?:under|below|less than|up to|upto|max(?:imum)?)\s*(aed|dhs?)?\s*(\d[\d,.]*)\s*(k)?\s*(aed|dhs?)?\b/i;
+  function takeBudget(text) {
+    var m = text.match(BUDGET);
+    if (!m) return { text: text, max: null };
+    var n = parseFloat(m[2].replace(/,/g, ''));
+    if (m[3]) n *= 1000;
+    var marked = !!(m[1] || m[3] || m[4]) || m[2].indexOf(',') > -1;
+    var yearLike = n >= 1980 && n <= 2035 && n % 500 !== 0;
+    if (!(n >= 50) || (!marked && yearLike)) return { text: text, max: null };
+    return { text: text.replace(m[0], ' ').replace(/\s+/g, ' ').trim(), max: Math.round(n) };
+  }
 
-  const carMatch = q.match(/s14|240sx|rb25|r34|supra|rx-7|wrx|civic|e46|m2|m3|m4|m140|m240|340|440|b58|z4|g8\d/i);
-  const car = carMatch ? carMatch[0].toUpperCase() : 'your build';
+  /* ---------- drawing ---------- */
 
-  // Real keyword filter over the live catalogue + user listings.
-  const pool = [...CATALOGUE, ...USER_LISTINGS];
-  const terms = q.toLowerCase().split(/\s+/).filter(t => t.length > 1);
-  const matches = pool.filter(p => {
-    const hay = (p.n + ' ' + p.src).toLowerCase();
-    return terms.some(t => hay.includes(t));
-  });
-  const results = matches.length ? matches : pool;
+  /* True when the search box holds words the search can use. "the" or "%" alone filter nothing. */
+  function searching() {
+    return !!state.q && PH.catalogue.queryTokens(state.q).length > 0;
+  }
 
-  // --- 1. Scanning-sources animation (new) ---
-  const scan = document.getElementById('scanning');
-  const scanLines = document.getElementById('scanLines');
-  const panel = document.getElementById('interpret');
-  const typed = document.getElementById('typed');
-  panel.classList.remove('on');           // hide interpret until scan finishes
-  scan.classList.add('on');
+  function sentence(n) {
+    var parts = PH.plural(n, 'part', 'parts');
+    if (searching()) return { lead: '', tail: ' ' + parts + ' for “' + state.q + '”' };
+    if (state.stock || state.max) return { lead: '', tail: ' ' + parts };
+    return { lead: 'All ', tail: ' ' + parts };
+  }
 
-  let si = 0, found = 0;
-  const totalSteps = SCAN_SOURCES.length;
-  scanLines.innerHTML = '';
-  const scanTimer = setInterval(() => {
-    if (si < totalSteps) {
-      const src = SCAN_SOURCES[si];
-      // nudge the running count toward the real result total as we go
-      found = Math.round(results.length * ((si + 1) / totalSteps));
-      scanLines.innerHTML =
-        `scanning <b>${escapeHTML(src)}</b>…<br><span class="scan-count">${found} match${found === 1 ? '' : 'es'} locked</span>`;
-      si++;
-    } else {
-      clearInterval(scanTimer);
-      scan.classList.remove('on');
-      revealInterpret();
+  function drawTitle(n) {
+    title.textContent = '';
+    if (!n) {
+      title.textContent = !catalogue.items.length ? 'No parts are listed right now'
+        : searching() ? 'No parts for “' + state.q + '”' : 'No parts match these filters';
+      status.textContent = title.textContent;
+      lastCount = 0;
+      return;
     }
-  }, 180);
-
-  // --- 2. Interpret panel + results (after scan) ---
-  function revealInterpret() {
-    panel.classList.add('on');
-    typed.innerHTML = '';
-    const msg = `Target: <span class="hl">${escapeHTML(q.replace(/under.*$/i, '').trim())}</span> for <span class="hl">${car}</span>. Swept every live UAE source.`;
-    let i = 0;
-    (function type() {
-      typed.innerHTML = msg.substring(0, tagSafe(msg, i));
-      i++;
-      if (i <= msg.length) setTimeout(type, 9);
-      else showMeta(car, results.length);
-    })();
-
-    document.getElementById('resultsHead').textContent =
-      matches.length ? 'Results for "' + q.slice(0, 40) + '"' : 'No exact match — showing all live parts';
-    renderResults(results);
-    document.getElementById('results-sec').scrollIntoView({ behavior: 'smooth' });
+    var s = sentence(n);
+    var num = document.createElement('span');
+    num.textContent = PH.num(n);
+    if (s.lead) title.appendChild(document.createTextNode(s.lead));
+    title.appendChild(num);
+    title.appendChild(document.createTextNode(s.tail));
+    if (lastCount !== null && lastCount !== n) PH.tick(num, lastCount, n);
+    lastCount = n;
+    status.textContent = s.lead + PH.num(n) + s.tail;
   }
-}
 
-function tagSafe(str, n) {
-  let count = 0, idx = 0;
-  while (count < n && idx < str.length) {
-    if (str[idx] === '<') idx = str.indexOf('>', idx) + 1;
-    else idx++;
-    count++;
+  function drawMore(n) {
+    var left = n - shown;
+    if (left <= 0) { more.hidden = true; return; }
+    more.hidden = false;
+    moreBtn.textContent = 'Show ' + PH.num(Math.min(PAGE, left)) + ' more';
+    moreCount.textContent = 'Showing ' + PH.num(shown) + ' of ' + PH.num(n);
   }
-  return idx;
-}
 
-function showMeta(car, count) {
-  document.getElementById('interpMeta').innerHTML =
-    `<span>TARGET · ${escapeHTML(String(car))}</span><span>REGION · UAE</span><span>LOCKED · ${count} part${count === 1 ? '' : 's'}</span>`;
-}
+  function shopNames() {
+    var names = catalogue.shops.map(function (s) { return s.name; });
+    if (!names.length) return '';
+    if (names.length === 1) return names[0];
+    if (names.length <= 3) return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+    return names.length + ' shops';
+  }
+
+  function drawStockLine() {
+    var c = catalogue;
+    /* The line under the search box only speaks up when something is off. Normally the figures below say it. */
+    stockLine.hidden = true;
+    if (!c.shopCount && !c.privateCount) {
+      stockLine.textContent = 'No parts are listed right now.';
+      stockLine.hidden = false;
+      drawStats();
+      return;
+    }
+    if (!c.shopCount) {
+      stockLine.innerHTML = '<strong>' + PH.num(c.privateCount) + ' ' + PH.plural(c.privateCount, 'listing', 'listings') + '</strong> from private sellers. No shop stock is loaded right now.';
+      stockLine.hidden = false;
+    }
+    drawStats();
+  }
+
+  /* The figures under the search console: how many parts are listed, and when the shop's stock was read.
+     The time comes from the server, so it states a fact instead of a promise. */
+  function drawStats(failed) {
+    var parts = document.getElementById('statParts');
+    var read = document.getElementById('statRead');
+    var at = failed ? '' : PH.clock(catalogue.readAt);
+    if (parts) {
+      if (failed) parts.textContent = '\u2013';
+      else PH.tick(parts, 0, catalogue.items.length, PH.num, 900);
+    }
+    if (read) read.textContent = at || '\u2013';
+  }
+
+  function drawTerms() {
+    var types = PH.catalogue.partTypes(catalogue.items, 6);
+    terms.innerHTML = types.map(function (t) {
+      return '<li><a class="quick-term" href="/?q=' + encodeURIComponent(t.q) + '" data-q="' + PH.esc(t.q) + '"><span class="quick-term-label">' + PH.esc(t.label) +
+        '</span> <span class="quick-term-count">' + PH.num(t.count) + '</span></a></li>';
+    }).join('');
+    terms.hidden = !types.length;
+  }
+
+  function drawState(html) {
+    list.hidden = true;
+    more.hidden = true;
+    stateBox.innerHTML = html;
+    stateBox.hidden = false;
+    PH.enter(stateBox.firstElementChild);
+  }
+
+  function drawEmpty() {
+    var esc = PH.esc;
+    if (!catalogue.items.length) {
+      drawState('<div class="state"><p class="state-lead">Nothing is listed on PartHunter at the moment. Come back a little later.</p></div>');
+      return;
+    }
+    var filtered = state.stock || state.max;
+    var types = PH.catalogue.partTypes(catalogue.items, 3).map(function (t) { return t.label.toLowerCase(); });
+    var html = '<div class="state">';
+    var hasQuery = searching();
+    if (hasQuery) {
+      html += '<p class="state-lead">Check the spelling or try fewer words. A part name or a chassis code works best' +
+        (types.length ? ', for example ' + esc(types.join(', ')) : '') + '.</p>';
+      if (filtered) html += '<p>Your filters are also on. Removing them may show more.</p>';
+    } else {
+      html += '<p class="state-lead">Try a higher maximum price, or include parts that are sold out.</p>';
+    }
+    var names = shopNames();
+    if (names) html += '<p class="muted">PartHunter lists stock from ' + esc(names) + ' today.</p>';
+    html += '<div class="state-actions">';
+    if (hasQuery) html += '<button class="btn btn-line" type="button" data-act="clear">Clear the search</button>';
+    if (filtered) html += '<button class="btn btn-line" type="button" data-act="filters">Remove filters</button>';
+    html += '</div></div>';
+    drawState(html);
+  }
+
+  function drawError() {
+    title.textContent = 'The parts did not load';
+    status.textContent = title.textContent;
+    stockLine.textContent = 'Shop stock is not available right now.';
+    stockLine.hidden = false;
+    drawStats(true);
+    terms.innerHTML = '';
+    terms.hidden = true;
+    body.classList.add('is-failed');
+    list.setAttribute('aria-busy', 'false');
+    drawState('<div class="state"><p class="state-lead">The shops could not be reached. Check your connection and try again. If it keeps happening, the problem is on PartHunter\u2019s side.</p>' +
+      '<div class="state-actions"><button class="btn btn-action" type="button" data-act="retry">Try again</button></div></div>');
+    /* A second failure redraws the button: keep the keyboard on it */
+    if (retrying) {
+      var again = stateBox.querySelector('[data-act="retry"]');
+      if (again) again.focus({ preventScroll: true });
+    }
+    retrying = false;
+  }
+
+  function positions() {
+    var map = new Map();
+    var rows = list.children;
+    for (var i = 0; i < rows.length; i++) {
+      var key = rows[i].getAttribute('data-key');
+      if (key) map.set(key, rows[i].getBoundingClientRect().top);
+    }
+    return map;
+  }
+
+  /* Rows that were already on screen glide to their new place. New rows arrive in order. */
+  function animateRows(mode, before) {
+    if (mode === 'plain' || PH.reducedMotion()) return;
+    var rows = list.children;
+    var limit = window.innerHeight * 1.5;
+    var plan = [];
+    for (var i = 0; i < rows.length; i++) {
+      var top = rows[i].getBoundingClientRect().top;
+      if (top > limit) break;
+      var prev = before ? before.get(rows[i].getAttribute('data-key')) : undefined;
+      plan.push({ row: rows[i], dy: prev === undefined ? null : prev - top });
+    }
+    var fresh = 0;
+    plan.forEach(function (step) {
+      if (step.dy === null || Math.abs(step.dy) >= limit) {
+        step.row.style.setProperty('--i', String(Math.min(fresh, 10)));
+        step.row.classList.add('is-entering');
+        fresh++;
+      } else if (Math.abs(step.dy) > 1 && step.row.animate) {
+        step.row.animate([{ transform: 'translateY(' + step.dy + 'px)' }, { transform: 'translateY(0)' }], { duration: 380, easing: EASE });
+      }
+    });
+  }
+
+  function render(mode) {
+    if (!catalogue) return;
+    results = PH.catalogue.search(catalogue.items, state);
+    var n = results.length;
+    drawTitle(n);
+    legend.hidden = true;
+    list.setAttribute('aria-busy', 'false');
+    if (!n) {
+      list.innerHTML = '';
+      drawEmpty();
+      return;
+    }
+
+    var before = mode === 'flip' && !list.hidden ? positions() : null;
+    stateBox.hidden = true;
+    stateBox.innerHTML = '';
+    list.hidden = false;
+    shown = Math.min(Math.max(shown, PAGE), Math.max(n, PAGE));
+    var tokens = PH.catalogue.queryTokens(state.q);
+    list.innerHTML = results.slice(0, shown).map(function (item, i) { return PH.rowHTML(item, { eager: i < 4, tokens: tokens }); }).join('');
+    list.setAttribute('aria-busy', 'false');
+    animateRows(mode, before);
+    drawMore(n);
+    drawLegend();
+  }
+
+  /* The note about blue rows only shows while a blue row is in the list on screen */
+  function drawLegend() {
+    var onScreen = results.slice(0, shown);
+    var any = false;
+    for (var i = 0; i < onScreen.length && !any; i++) any = onScreen[i].kind === 'private';
+    legend.hidden = !any;
+  }
+
+  function reveal() {
+    var top = title.getBoundingClientRect().top;
+    if (top > window.innerHeight * 0.55) {
+      title.scrollIntoView({ behavior: PH.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function runSearch(text, push) {
+    window.clearTimeout(typing);
+    typing = null;
+    var taken = takeBudget(String(text || '').trim());
+    state.q = taken.text.slice(0, 120);
+    if (taken.max) state.max = taken.max;
+    shown = PAGE;
+    syncControls();
+    writeURL(push ? 'push' : 'set');
+    render('enter');
+    PH.lock();
+    reveal();
+  }
+
+  /* ---------- events ---------- */
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    runSearch(input.value, true);
+    if (window.matchMedia('(pointer: coarse)').matches) input.blur();
+  });
+
+  var typing = null;
+  input.addEventListener('input', function () {
+    window.clearTimeout(typing);
+    typing = window.setTimeout(function () {
+      typing = null;
+      state.q = input.value.trim().slice(0, 120);
+      shown = PAGE;
+      /* Still in the box: the address follows the typing. Already left the box: the search is finished. */
+      writeURL(document.activeElement === input ? 'type' : 'push');
+      render('plain');
+    }, 160);
+  });
+  /* Leaving the box finishes the search that was typed, as pressing Search does: it gets
+     its own history entry, so Back returns to the search before it. Nothing is redrawn here,
+     because a tap on a result is what usually takes the focus away. */
+  input.addEventListener('blur', function () {
+    if (catalogue && !typing) writeURL('push');
+  });
+
+  fStock.addEventListener('change', function () {
+    state.stock = fStock.checked;
+    shown = PAGE;
+    writeURL('set');
+    render('flip');
+  });
+
+  fSort.addEventListener('change', function () {
+    state.sort = fSort.value === 'low' || fSort.value === 'high' ? fSort.value : 'best';
+    shown = PAGE;
+    writeURL('set');
+    render('flip');
+  });
+
+  var pricing = null;
+  function applyMax() {
+    var n = parseInt(fMax.value.replace(/[^\d]/g, ''), 10);
+    var next = n > 0 ? n : null;
+    if (next === state.max) return;
+    state.max = next;
+    shown = PAGE;
+    writeURL('set');
+    render('flip');
+  }
+  fMax.addEventListener('input', function () {
+    window.clearTimeout(pricing);
+    pricing = window.setTimeout(applyMax, 350);
+  });
+  fMax.addEventListener('change', function () {
+    window.clearTimeout(pricing);
+    applyMax();
+    fMax.value = state.max ? PH.num(state.max) : '';
+  });
+  fMax.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); fMax.blur(); }
+  });
+
+  moreBtn.addEventListener('click', function () {
+    var start = shown;
+    shown = Math.min(results.length, shown + PAGE);
+    var moreTokens = PH.catalogue.queryTokens(state.q);
+    list.insertAdjacentHTML('beforeend', results.slice(start, shown).map(function (item) { return PH.rowHTML(item, { tokens: moreTokens }); }).join(''));
+    var rows = list.children;
+    if (!PH.reducedMotion()) {
+      for (var i = start; i < rows.length; i++) {
+        rows[i].style.setProperty('--i', String(Math.min(i - start, 10)));
+        rows[i].classList.add('is-entering');
+      }
+    }
+    drawMore(results.length);
+    drawLegend();
+    var first = rows[start] ? rows[start].querySelector('a.row-link') : null;
+    if (first) first.focus({ preventScroll: true });
+  });
+
+  terms.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[data-q]') : null;
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+    event.preventDefault();
+    runSearch(link.getAttribute('data-q'), true);
+  });
+
+  stateBox.addEventListener('click', function (event) {
+    var btn = event.target.closest ? event.target.closest('[data-act]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'retry') {
+      if (btn.getAttribute('aria-busy') === 'true') return;
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = 'Trying again\u2026';
+      retrying = true;
+      start();
+      return;
+    }
+    if (act === 'clear') state.q = '';
+    if (act === 'filters') { state.stock = false; state.max = null; }
+    shown = PAGE;
+    syncControls();
+    writeURL('push');
+    render('enter');
+    input.focus({ preventScroll: true });
+  });
+
+  window.addEventListener('popstate', function () {
+    window.clearTimeout(typing);
+    typing = null;
+    settled = location.pathname + location.search;
+    readURL();
+    syncControls();
+    shown = PAGE;
+    render('plain');
+  });
+
+  /* ---------- start ---------- */
+
+  function start() {
+    /* A placeholder the same shape as the final heading, so the toolbar does not move when stock arrives */
+    title.innerHTML = '<span class="ghost" aria-hidden="true" data-nosnippet>' +
+      PH.esc(searching() ? '000 parts for \u201C' + state.q + '\u201D' : 'All 000 parts') +
+      '</span><span class="sr-only">Loading parts\u2026</span>';
+    list.setAttribute('aria-busy', 'true');
+    PH.catalogue.load().then(function (data) {
+      catalogue = data;
+      retrying = false;
+      body.classList.remove('is-failed');
+      drawStockLine();
+      drawTerms();
+      render('enter');
+      PH.lock();
+    }, drawError);
+  }
+
+  readURL();
+  syncControls();
+  start();
+})();

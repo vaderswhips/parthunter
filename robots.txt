@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /api/shops
+Allow: /api/listings
+Disallow: /api/
+
+Sitemap: https://parthunter.ae/sitemap.xml

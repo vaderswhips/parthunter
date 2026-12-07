@@ -1,350 +1,250 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PartHunter — Find the part. Skip the chase.</title>
-<meta name="description" content="The UAE car parts search engine. One search across every shop, marketplace and seller, plus BuildAI to plan your build.">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta property="og:title" content="PartHunter.ae — Every UAE source. One search.">
-<meta property="og:description" content="The UAE car parts search engine. One search across every shop, marketplace, and seller — plus BuildAI to plan your build.">
-<meta property="og:image" content="https://parthunter.ae/logo-square.jpg">
-<meta property="og:url" content="https://parthunter.ae">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#050505">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PartHunter: search car parts in the UAE</title>
+<meta name="description" content="A search engine for car parts sold in the UAE. See the shop's own price in AED and whether the part is in stock, then go straight to the seller. PartHunter takes no commission.">
+<link rel="canonical" href="https://parthunter.ae/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;display=swap">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/theme.js"></script>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PartHunter">
+<meta property="og:title" content="PartHunter: search car parts in the UAE">
+<meta property="og:description" content="A search engine for car parts sold in the UAE. See the shop's own price in AED and whether the part is in stock, then go straight to the seller. PartHunter takes no commission.">
+<meta property="og:url" content="https://parthunter.ae/">
+<meta property="og:image" content="https://parthunter.ae/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PartHunter. Search car parts in the UAE.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PartHunter","url":"https://parthunter.ae/","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://parthunter.ae/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 </head>
 <body>
-<a class="skip" href="#search">Skip to search</a>
-<div class="mesh" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-
-<!-- Floating island nav -->
-<nav class="island" id="nav" aria-label="Primary">
-  <a class="mark" href="#top" aria-label="PartHunter home">
-    <svg viewBox="-120 -120 240 240" fill="none" stroke="currentColor" aria-hidden="true"><circle r="80" stroke-width="7"/><circle r="48" stroke-width="2" stroke-dasharray="5 7"/><circle r="9" fill="currentColor" stroke="none"/><line x1="-80" x2="-24" stroke-width="7"/><line x1="24" x2="80" stroke-width="7"/><line y1="-80" y2="-24" stroke-width="7"/><line y1="24" y2="80" stroke-width="7"/></svg>
-    <span>PartHunter</span>
-  </a>
-  <div class="links">
-    <a onclick="document.getElementById('how').scrollIntoView()">How it works</a>
-    <a onclick="document.getElementById('buildai').scrollIntoView()">BuildAI</a>
-    <a onclick="document.getElementById('shopfaq').scrollIntoView()">For shops</a>
-  </div>
-  <button class="focus-btn" id="focusBtn" onclick="toggleFocus()" aria-pressed="false" aria-label="Focus mode: one section per screen" title="Focus mode">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><path class="f-in" d="M7 10h6"/><path class="f-out" d="M3 8V5a2 2 0 0 1 2-2h3M12 3h3a2 2 0 0 1 2 2v3M17 12v3a2 2 0 0 1-2 2h-3M8 17H5a2 2 0 0 1-2-2v-3"/></svg>
-  </button>
-  <button class="pill pill-sm" onclick="openSell()"><span>Sell a part</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></i></button>
-  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu" onclick="toggleMenu()"><span></span><span></span></button>
-</nav>
-
-<div class="menu" id="menu" aria-hidden="true">
-  <div class="menu-in">
-    <a style="--i:0" onclick="toggleMenu();document.getElementById('search').scrollIntoView()">Search</a>
-    <a style="--i:1" onclick="toggleMenu();document.getElementById('how').scrollIntoView()">How it works</a>
-    <a style="--i:2" onclick="toggleMenu();document.getElementById('buildai').scrollIntoView()">BuildAI</a>
-    <a style="--i:3" onclick="toggleMenu();document.getElementById('shopfaq').scrollIntoView()">For shops</a>
-    <a style="--i:4" onclick="toggleMenu();openSell()">Sell a part</a>
-    <button class="menu-focus" style="--i:5" onclick="toggleFocus()"><span>Focus mode</span><span class="menu-focus-state" id="menuFocusState">Off</span></button>
-    <div class="menu-foot" style="--i:6"><span>partner@parthunter.ae</span><span>@parthunter.ae</span></div>
-  </div>
-</div>
-
-<nav class="dots" id="dots" aria-label="Sections"></nav>
-
-<main id="top">
-
-<!-- ================= HERO : editorial split ================= -->
-<header class="hero" id="hero" data-label="Search">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <span class="eyebrow">UAE car parts search</span>
-      <h1>Find the part.<br>Skip the chase.</h1>
-      <p class="hero-sub">One query sweeps every UAE shop, marketplace and seller at once, then sends you straight to the seller. No middleman, no markup, no forty-seven tabs.</p>
-      <dl class="stats">
-        <div><dt>Sources swept</dt><dd>6<span>+</span></dd></div>
-        <div><dt>Searches, not tabs</dt><dd>1</dd></div>
-        <div><dt>Markup or commission</dt><dd>0<span>%</span></dd></div>
-      </dl>
-    </div>
-
-    <div class="hero-console">
-      <div class="bezel" id="search">
-        <div class="core console">
-          <div class="console-bar">
-            <span class="led"></span>
-            <span class="console-title">parthunter / hunt</span>
-            <span class="console-live">live</span>
-          </div>
-          <div class="console-body">
-            <label class="prompt" for="searchInput"><span>›</span> what are you building?</label>
-            <div class="q">
-              <input id="searchInput" placeholder="front mount intercooler · RB25 S14 · under 2k" autocomplete="off" onkeydown="if(event.key==='Enter')runSearch()" />
-              <button class="pill" onclick="runSearch()"><span>Hunt</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></button>
-            </div>
-            <div class="chips">
-              <button class="chip" onclick="quickSearch('Single turbo kit RB25')">single turbo kit</button>
-              <button class="chip" onclick="quickSearch('Coilovers S14 budget')">budget coilovers</button>
-              <button class="chip" onclick="quickSearch('18 inch wheels')">18" wheels</button>
-              <button class="chip" onclick="quickSearch('Front mount intercooler')">front mount</button>
-              <button class="chip" onclick="quickSearch('Fuel injectors 1000cc')">1000cc injectors</button>
-            </div>
-
-            <div class="scanning" id="scanning">
-              <div class="scan-head"><span class="blip"></span><span id="scanHeadText">Sweeping UAE sources</span></div>
-              <div class="scan-lines" id="scanLines"></div>
-            </div>
-            <div class="interpret" id="interpret">
-              <div class="ai-row">Target acquired</div>
-              <div class="typed" id="typed"></div>
-              <div class="meta" id="interpMeta"></div>
-            </div>
-
-            <div class="console-foot" aria-hidden="true">
-              <span><b>Name-it Performance</b>live</span>
-              <span><b>Dubizzle</b>indexed</span>
-              <span><b>OpenSooq</b>indexed</span>
-              <span><b>IG sellers</b>indexed</span>
-            </div>
-          </div>
-        </div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="boot" aria-hidden="true"><svg class="mark" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><circle class="mark-ring" r="78"/><circle class="mark-dash" r="46"/><path class="mark-ticks" d="M-78 0H-26M26 0H78M0-78V-26M0 26V78"/><circle class="mark-dot" r="11"/></svg></div>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="PartHunter home" translate="no">
+      <svg class="mark" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><circle class="mark-ring" r="78"/><circle class="mark-dash" r="46"/><path class="mark-ticks" d="M-78 0H-26M26 0H78M0-78V-26M0 26V78"/><circle class="mark-dot" r="11"/></svg>
+      <span>PartHunter</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav">
+      <svg class="icon icon-open" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></svg>
+      <svg class="icon icon-close" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <div class="site-nav-list">
+        <a class="nav-link" href="/" aria-current="page">Search</a>
+        <a class="nav-link" href="/buildai" translate="no">BuildAI</a>
+        <a class="nav-link" href="/shops">For shops</a>
+        <a class="nav-link" href="/sell">Sell a part</a>
       </div>
-    </div>
+    </nav>
   </div>
 </header>
+<main id="main">
+  <section class="hero">
+    <div class="hero-photo" aria-hidden="true"><div class="hero-photo-in" data-drift><img src="/img/hero.webp" alt="" width="940" height="1672" fetchpriority="high" decoding="async"></div></div>
+    <div class="wrap hero-in arrive">
+      <h1 class="display words"><span class="w">Find</span> <span class="w">the</span> <span class="w">part.</span> <span class="display-dim"><span class="w">Skip</span> <span class="w">the</span> <span class="w">chase.</span></span></h1>
+      <p class="lead">Type the part or the chassis code. See the shop’s own price in AED and whether it’s in stock, then go straight to the seller. No middleman, no markup.</p>
 
-<!-- ================= HOW : asymmetric bento ================= -->
-<section class="sec reveal" id="how" data-label="How it works">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Three moves and you're sourcing.</h2>
-      <p>PartHunter does the hunting so you can get back to the build.</p>
-    </div>
-    <button class="reveal-btn" id="howToggle" onclick="toggleHow(this)" aria-expanded="false" hidden>See how it works</button>
-    <div class="bento" id="howSteps">
-      <article class="bezel span-7 tall">
-        <div class="core step">
-          <div class="step-top">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-            <span class="num">01</span>
-          </div>
-          <h3>Search once, in plain English.</h3>
-          <p>Type the part and the car the way you'd say it to a mate. "Front mount for my RB25 under 2k" is a perfectly good query.</p>
-          <div class="step-art" aria-hidden="true">
-            <div class="art-field"><span class="art-caret"></span>front mount intercooler, RB25 S14, under 2k</div>
-            <div class="art-rows"><i style="--w:72%"></i><i style="--w:54%"></i><i style="--w:81%"></i><i style="--w:38%"></i></div>
-          </div>
+      <div class="console bezel">
+        <div class="core">
+          <form class="search-form" id="searchForm" role="search" action="/" method="get">
+            <label class="console-prompt" for="q">what are you hunting?</label>
+            <div class="search-field">
+              <span class="search-box"><input class="search-input" id="q" name="q" type="search" placeholder="Part or chassis code…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="120"><span class="typer" id="typer" aria-hidden="true"></span></span>
+              <button class="pill pill-red" type="submit">Hunt<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></span></button>
+            </div>
+          </form>
+          <ul class="quick-terms needs-js" id="quickTerms" aria-label="Part types listed now">
+            <li aria-hidden="true"><span class="quick-term is-ghost" data-nosnippet><span class="quick-term-label">Coilovers</span> <span class="quick-term-count">000</span></span></li>
+            <li aria-hidden="true"><span class="quick-term is-ghost" data-nosnippet><span class="quick-term-label">Spoilers</span> <span class="quick-term-count">00</span></span></li>
+            <li aria-hidden="true"><span class="quick-term is-ghost" data-nosnippet><span class="quick-term-label">Carbon fibre</span> <span class="quick-term-count">00</span></span></li>
+            <li aria-hidden="true"><span class="quick-term is-ghost" data-nosnippet><span class="quick-term-label">Intakes</span> <span class="quick-term-count">00</span></span></li>
+            <li aria-hidden="true"><span class="quick-term is-ghost" data-nosnippet><span class="quick-term-label">Side skirts</span> <span class="quick-term-count">00</span></span></li>
+            <li aria-hidden="true"><span class="quick-term is-ghost" data-nosnippet><span class="quick-term-label">Front lips</span> <span class="quick-term-count">00</span></span></li>
+          </ul>
+          <p class="stock-line" id="stockLine" hidden></p>
         </div>
-      </article>
-      <article class="bezel span-5">
-        <div class="core step">
-          <div class="step-top">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5V7M12 17v3.5M3.5 12H7M17 12h3.5"/></svg>
-            <span class="num">02</span>
-          </div>
-          <h3>We sweep every source.</h3>
-          <p>Shops, marketplaces and private sellers across the UAE, pulled into one list. New and used, side by side, cheapest first.</p>
-        </div>
-      </article>
-      <article class="bezel span-5">
-        <div class="core step">
-          <div class="step-top">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
-            <span class="num">03</span>
-          </div>
-          <h3>Straight to the seller.</h3>
-          <p>Tap a result and you land on their page, not ours. We never hold the part, the price or the sale.</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ================= FEATURED ================= -->
-<section class="sec reveal" id="featured" data-label="Featured">
-  <div class="wrap">
-    <div class="sec-head split">
-      <div>
-        <span class="eyebrow">Featured stock</span>
-        <h2>On the radar now.</h2>
-        <p>Live inventory from partner shops across the UAE, read directly from their stores.</p>
       </div>
-      <button class="pill pill-ghost" onclick="document.getElementById('shopfaq').scrollIntoView()"><span>Feature your shop</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></i></button>
-    </div>
-    <div class="grid collapsed" id="featuredGrid"></div>
-    <button class="more" onclick="toggleMore('featuredGrid',this)">Show all featured</button>
-  </div>
-</section>
 
-<!-- ================= RESULTS (hidden until a hunt) ================= -->
-<section class="sec reveal" id="results-sec" style="display:none" data-label="Results">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Results</span>
-      <h2 id="resultsHead">Every UAE source, one list.</h2>
-      <p>Partner stock and community listings together. Used parts carry a grey label, partner stock an amber one.</p>
+      <dl class="stats needs-js">
+        <div><dt>parts listed now</dt><dd id="statParts"><span class="ghost" aria-hidden="true">000</span></dd></div>
+        <div><dt>markup or commission</dt><dd>0<span>%</span></dd></div>
+        <div><dt>stock last read</dt><dd id="statRead"><span class="ghost" aria-hidden="true">00:00</span></dd></div>
+      </dl>
     </div>
-    <div class="grid collapsed" id="resultsGrid"></div>
-    <button class="more" id="resultsMoreBtn" onclick="toggleMore('resultsGrid',this)">Show all results</button>
-  </div>
-</section>
+  </section>
 
-<!-- ================= BUILDAI ================= -->
-<section class="sec reveal" id="buildai" data-label="BuildAI">
-  <div class="wrap">
-    <div class="sec-head split">
-      <div>
-        <span class="eyebrow">BuildAI</span>
-        <h2>Don't know where to start?<br>Ask the planner.</h2>
+  <section class="orbit needs-js" id="orbit" aria-labelledby="orbitTitle">
+    <div class="wrap">
+      <div class="orbit-head">
+        <h2 class="h2" id="orbitTitle">On the radar.</h2>
+        <div class="orbit-nav">
+          <button class="round" type="button" data-spin="prev" aria-label="Previous part"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/></svg></button>
+          <button class="round" type="button" data-spin="next" aria-label="Next part"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></button>
+        </div>
       </div>
-      <p class="sec-aside">Name the car, pick a direction, set a budget. BuildAI returns a prioritised parts list calibrated to that platform's real starting point, then answers follow-ups.</p>
     </div>
+    <div class="orbit-stage">
+      <ul class="orbit-ring" id="orbitRing"></ul>
+    </div>
+  </section>
 
-    <div class="bezel">
-      <div class="core planner">
-        <aside class="config">
-          <div class="field">
-            <label for="car">Your car</label>
-            <input id="car" type="text" list="carSuggestions" placeholder="Nissan Silvia S14, BMW F90 M5, anything" value="Nissan Silvia S14 / 240SX" />
-            <datalist id="carSuggestions">
-              <option value="Nissan Silvia S14 / 240SX"></option>
-              <option value="Nissan Skyline R34 GT-T"></option>
-              <option value="Toyota Supra A90"></option>
-              <option value="Mazda RX-7 FD"></option>
-              <option value="BMW F90 M5"></option>
-              <option value="BMW G87 M2"></option>
-              <option value="Mercedes-AMG C63 W205"></option>
-            </datalist>
-          </div>
-          <div class="field">
-            <label>Build direction</label>
-            <div class="goal-pills" id="goals" role="radiogroup">
-              <button class="gp active" data-g="Street &amp; reliable — solid daily setup" role="radio" aria-checked="true">Street</button>
-              <button class="gp" data-g="More power — meaningful gains over its current output" role="radio" aria-checked="false">More power</button>
-              <button class="gp" data-g="Track-focused — handling, braking, and track capability" role="radio" aria-checked="false">Track</button>
-              <button class="gp" data-g="Show &amp; styling — looks, stance, and presence" role="radio" aria-checked="false">Styling</button>
+  <section class="results" aria-labelledby="resultsTitle">
+    <div class="wrap">
+      <div class="results-body">
+        <div class="results-top needs-js">
+          <div class="toolbar">
+            <div class="toolbar-main">
+              <h2 class="toolbar-count" id="resultsTitle"><span class="ghost" aria-hidden="true" data-nosnippet>All 000 parts</span><span class="sr-only" data-nosnippet>Loading parts…</span></h2>
+              <label class="check"><input type="checkbox" id="fStock" autocomplete="off"> In stock only</label>
+            </div>
+            <div class="filters">
+              <label class="filter-inline" for="fMax"><span>max AED</span>
+                <input class="input" id="fMax" type="text" inputmode="numeric" autocomplete="off" placeholder="Any…" maxlength="9">
+              </label>
+              <label class="filter-inline" for="fSort"><span>sort</span>
+                <select class="select" id="fSort" autocomplete="off">
+                  <option value="best">Best match</option>
+                  <option value="low">Price, low to high</option>
+                  <option value="high">Price, high to low</option>
+                </select>
+              </label>
             </div>
           </div>
-          <div class="field">
-            <label for="budget">Budget, AED</label>
-            <input id="budget" type="text" inputmode="numeric" value="15,000" />
+        </div>
+        <ul class="result-list needs-js" id="resultList" aria-busy="true">
+          <li class="row is-ghost" aria-hidden="true"><div class="row-link" data-nosnippet><span class="plate"></span><span class="row-main"><span class="row-title"><span class="ghost">Loading the part name from the shop</span></span><span class="row-seller"><span class="ghost">Loading shop name</span></span></span><span class="row-meta"><span class="row-cond"><span class="ghost">New</span></span><span class="row-stock"><span class="ghost">In stock</span></span></span><span class="row-buy"><span class="row-price"><span class="ghost">AED 0,000</span></span><span class="row-go"><span class="ghost">View at shop</span></span></span></div></li>
+<li class="row is-ghost" aria-hidden="true"><div class="row-link" data-nosnippet><span class="plate"></span><span class="row-main"><span class="row-title"><span class="ghost">Loading the part name</span></span><span class="row-seller"><span class="ghost">Loading shop name</span></span></span><span class="row-meta"><span class="row-cond"><span class="ghost">New</span></span><span class="row-stock"><span class="ghost">In stock</span></span></span><span class="row-buy"><span class="row-price"><span class="ghost">AED 0,000</span></span><span class="row-go"><span class="ghost">View at shop</span></span></span></div></li>
+<li class="row is-ghost" aria-hidden="true"><div class="row-link" data-nosnippet><span class="plate"></span><span class="row-main"><span class="row-title"><span class="ghost">Loading the part name from store</span></span><span class="row-seller"><span class="ghost">Loading shop name</span></span></span><span class="row-meta"><span class="row-cond"><span class="ghost">New</span></span><span class="row-stock"><span class="ghost">In stock</span></span></span><span class="row-buy"><span class="row-price"><span class="ghost">AED 0,000</span></span><span class="row-go"><span class="ghost">View at shop</span></span></span></div></li>
+<li class="row is-ghost" aria-hidden="true"><div class="row-link" data-nosnippet><span class="plate"></span><span class="row-main"><span class="row-title"><span class="ghost">Loading the part name from the shop now</span></span><span class="row-seller"><span class="ghost">Loading shop name</span></span></span><span class="row-meta"><span class="row-cond"><span class="ghost">New</span></span><span class="row-stock"><span class="ghost">In stock</span></span></span><span class="row-buy"><span class="row-price"><span class="ghost">AED 0,000</span></span><span class="row-go"><span class="ghost">View at shop</span></span></span></div></li>
+<li class="row is-ghost" aria-hidden="true"><div class="row-link" data-nosnippet><span class="plate"></span><span class="row-main"><span class="row-title"><span class="ghost">Loading the part</span></span><span class="row-seller"><span class="ghost">Loading shop name</span></span></span><span class="row-meta"><span class="row-cond"><span class="ghost">New</span></span><span class="row-stock"><span class="ghost">In stock</span></span></span><span class="row-buy"><span class="row-price"><span class="ghost">AED 0,000</span></span><span class="row-go"><span class="ghost">View at shop</span></span></span></div></li>
+<li class="row is-ghost" aria-hidden="true"><div class="row-link" data-nosnippet><span class="plate"></span><span class="row-main"><span class="row-title"><span class="ghost">Loading the part name here</span></span><span class="row-seller"><span class="ghost">Loading shop name</span></span></span><span class="row-meta"><span class="row-cond"><span class="ghost">New</span></span><span class="row-stock"><span class="ghost">In stock</span></span></span><span class="row-buy"><span class="row-price"><span class="ghost">AED 0,000</span></span><span class="row-go"><span class="ghost">View at shop</span></span></span></div></li>
+        </ul>
+        <div id="resultState" hidden></div>
+        <p class="sr-only" id="resultsStatus" role="status"></p>
+      </div>
+      <p class="legend" id="legend" hidden><span class="legend-swatch" aria-hidden="true"></span>Cards with a white edge are listings from private sellers. The rest is shop stock.</p>
+      <div class="more" id="more" hidden>
+        <button class="pill pill-ghost" type="button" id="moreBtn">Show more<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></span></button>
+        <span class="more-count" id="moreCount"></span>
+      </div>
+      <noscript><p class="state">PartHunter needs JavaScript to load the parts.</p></noscript>
+    </div>
+  </section>
+
+  <section class="section section-fold" aria-labelledby="movesTitle">
+    <div class="wrap">
+      <details class="fold" id="how" data-reveal>
+        <summary class="fold-head">
+          <h2 class="fold-title" id="movesTitle">Three moves and you’re sourcing.</h2>
+          <span class="round fold-chev" aria-hidden="true"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span>
+        </summary>
+        <ol class="moves">
+          <li class="move">
+            <h3 class="h3">Search once, in plain words.</h3>
+            <p>Type the part and the car the way you’d say it to a mate. "Coilovers M3" or "carbon mirror caps" both work.</p>
+          </li>
+          <li class="move">
+            <h3 class="h3">See the real price and stock.</h3>
+            <p>Every result shows the shop’s own price in AED and whether it’s in stock, read straight from their store.</p>
+          </li>
+          <li class="move">
+            <h3 class="h3">Straight to the seller.</h3>
+            <p>Tap a result and you land on the seller’s page, not ours. We never hold the part, the price or the sale.</p>
+          </li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="moreTitle">
+    <div class="wrap">
+      <h2 class="sr-only" id="moreTitle">More on PartHunter</h2>
+      <div class="duo">
+        <div class="bezel duo-big" data-reveal><div class="core has-media">
+          <div class="media"><img src="/img/build.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async"></div>
+          <div class="pad">
+          <h3 class="h2">Don’t know where to start? Ask the planner.</h3>
+          <p>Give it your car, a goal and a budget. It drafts a parts list in the order to buy things, with a price range for each.</p>
+          <div class="duo-pad"><a class="pill pill-red" href="/buildai">Open BuildAI<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></span></a></div>
           </div>
-          <button class="pill pill-wide build-btn" onclick="runBuild()"><span>Generate my build</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></button>
-        </aside>
-        <div class="output" id="buildOut">
-          <div class="plan-empty">
-            <svg class="ico-lg" viewBox="0 0 24 24"><path d="M14.5 4.5a4 4 0 0 0-5.3 5.1L4 14.8V20h5.2l5.2-5.2a4 4 0 0 0 5.1-5.3l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg>
-            <span>Set the car and a direction, then generate.<br>The plan builds live, in a few seconds.</span>
-          </div>
+        </div></div>
+        <div class="duo-stack">
+          <div class="bezel" data-reveal><div class="core">
+            <h3 class="h3">Got a part on the shelf? List it.</h3>
+            <p>Every listing is checked by a person before it goes live.</p>
+            <div class="duo-pad"><a class="pill pill-ghost" href="/sell">Sell a part<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></span></a></div>
+          </div></div>
+          <div class="bezel" data-reveal><div class="core has-media">
+            <div class="media media-wide"><img src="/img/shop.webp" alt="" width="1100" height="829" loading="lazy" decoding="async"></div>
+            <div class="pad">
+            <h3 class="h3">Your stock, on the front page.</h3>
+            <p>Your own prices, your own store link, no commission.</p>
+            <div class="duo-pad"><a class="pill pill-light" href="/shops">Get featured<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></span></a></div>
+            </div>
+          </div></div>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="buildchat" id="buildChat" style="display:none">
-      <div class="chat-log" id="chatLog"></div>
-      <div class="chat-input">
-        <input id="chatInput" type="text" placeholder="Ask BuildAI a follow-up about this build" onkeydown="if(event.key==='Enter')sendBuildChat()" maxlength="300" />
-        <button class="pill" onclick="sendBuildChat()"><span>Ask</span></button>
-      </div>
-      <div class="chat-note">BuildAI answers car and parts questions only.</div>
+  <section class="closer">
+    <div class="closer-photo" aria-hidden="true"><img src="/img/closer.webp" alt="" width="941" height="1672" loading="lazy" decoding="async"></div>
+    <div class="wrap" data-reveal>
+      <h2 class="display">Quit scrolling. <span class="display-dim">Start hunting.</span></h2>
+      <a class="pill pill-red pill-lg" href="#q" data-focus="q">Find my parts<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></span></a>
     </div>
-  </div>
-</section>
-
-<!-- ================= FOR SHOPS : split list, not an accordion ================= -->
-<section class="sec reveal" id="shopfaq" data-label="For shops">
-  <div class="wrap shops">
-    <div class="shops-side">
-      <span class="eyebrow">For shops</span>
-      <h2>Your stock, on the front page.</h2>
-      <p>Free while we onboard the first UAE shops. You keep your prices, your listings and every sale.</p>
-      <button class="pill pill-amber" onclick="partnerEmail()"><span>Get featured</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></i></button>
-      <span class="side-note">partner@parthunter.ae</span>
-    </div>
-    <dl class="qa">
-      <div><dt>Is it really free?</dt><dd>Yes. Getting featured costs nothing right now. We're onboarding a first group of UAE shops, and early partners stay front and center as PartHunter grows.</dd></div>
-      <div><dt>What do I get?</dt><dd>Your stock on the homepage and at the top of relevant searches, in front of UAE owners actively looking for exactly what you sell. Every click goes to your store.</dd></div>
-      <div><dt>What's a product feed?</dt><dd>A file your store generates automatically with names, prices, images and links. Shopify and WooCommerce produce one with a single setting. Send the link and we read it live.</dd></div>
-      <div><dt>Do I change anything on my side?</dt><dd>No. You keep selling exactly as you do now. PartHunter points buyers at your existing store. We don't take orders, payments or a cut.</dd></div>
-      <div><dt>Can you edit my prices?</dt><dd>No, and not by policy alone: we read your store live rather than keeping a copy, so there's nothing on our side to edit. What you set is what shows.</dd></div>
-      <div><dt>How do I join?</dt><dd>Email partner@parthunter.ae, or tap the button and we'll open a ready-to-send message with the details we need.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<!-- ================= COMMUNITY : honest, no fake numbers ================= -->
-<section class="sec reveal" id="feed" data-label="Community">
-  <div class="wrap">
-    <div class="sec-head split">
-      <div>
-        <span class="eyebrow">Community</span>
-        <h2>Show us your build.</h2>
-        <p>Tag <b>@parthunter.ae</b> on a build you sourced through the hunt. We feature the best ones here.</p>
-      </div>
-      <a class="pill pill-ghost" href="https://instagram.com/parthunter.ae" target="_blank" rel="noopener noreferrer"><span>Open Instagram</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></i></a>
-    </div>
-    <div class="wall collapsed" id="feedGrid">
-      <div class="bezel slot"><div class="core"><span>Your build here</span></div></div>
-      <div class="bezel slot"><div class="core"><span>Your build here</span></div></div>
-      <div class="bezel slot wide"><div class="core"><span>Your build here</span></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= FINAL ================= -->
-<section class="final reveal" data-label="Start hunting">
-  <div class="wrap">
-    <h2>Quit scrolling.<br>Start hunting.</h2>
-    <button class="pill pill-lg" onclick="document.getElementById('search').scrollIntoView({behavior:'smooth'})"><span>Find my parts</span><i class="pill-ic"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></button>
-  </div>
-</section>
-
+  </section>
 </main>
-
-<footer>
-  <div class="wrap foot">
-    <a class="mark" href="#top"><svg viewBox="-120 -120 240 240" fill="none" stroke="currentColor" aria-hidden="true"><circle r="80" stroke-width="7"/><circle r="48" stroke-width="2" stroke-dasharray="5 7"/><circle r="9" fill="currentColor" stroke="none"/><line x1="-80" x2="-24" stroke-width="7"/><line x1="24" x2="80" stroke-width="7"/><line y1="-80" y2="-24" stroke-width="7"/><line y1="24" y2="80" stroke-width="7"/></svg><span>PartHunter</span></a>
-    <div class="foot-links">
-      <a href="https://instagram.com/parthunter.ae" target="_blank" rel="noopener noreferrer">Instagram</a>
-      <a href="#" onclick="partnerEmail();return false;">partner@parthunter.ae</a>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="/" aria-label="PartHunter home" translate="no">
+          <svg class="mark" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><circle class="mark-ring" r="78"/><circle class="mark-dash" r="46"/><path class="mark-ticks" d="M-78 0H-26M26 0H78M0-78V-26M0 26V78"/><circle class="mark-dot" r="11"/></svg>
+          <span>PartHunter</span>
+        </a>
+        <p>A search engine for car parts sold in the UAE. PartHunter does not sell parts, hold stock or take payment. You deal with the seller.</p>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <div class="footer-col">
+          <a href="/">Search</a>
+          <a href="/buildai" translate="no">BuildAI</a>
+          <a href="/sell">Sell a part</a>
+          <a href="/shops">For shops</a>
+        </div>
+        <div class="footer-col">
+          <a href="/privacy">Privacy policy</a>
+          <a href="/terms">Terms and conditions</a>
+        </div>
+        <div class="footer-col">
+          <a href="mailto:partner@parthunter.ae" translate="no">partner@parthunter.ae</a>
+          <a href="https://instagram.com/parthunter.ae" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </nav>
     </div>
-    <span class="copy">© 2026 PartHunter.ae · Made in the UAE</span>
+    <p class="footer-base">&copy; <span data-year>2026</span> <span translate="no">PartHunter.ae</span>, United Arab Emirates</p>
   </div>
 </footer>
-
-<!-- Sell a part -->
-<div class="modal" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
-  <div class="bezel modal-bezel">
-    <div class="core modal-card">
-      <button class="close" onclick="closeSell()" aria-label="Close">✕</button>
-      <h3 id="sellTitle">Sell a part</h3>
-      <p class="ms">List it on PartHunter. We review every submission before it goes live.</p>
-      <div class="field"><label for="lTitle">Part</label><input id="lTitle" placeholder="Garrett GTX3076R turbo" /></div>
-      <div class="row2">
-        <div class="field"><label for="lCar">Car / fitment</label><input id="lCar" placeholder="RB25 S14" /></div>
-        <div class="field"><label for="lPrice">Price, AED</label><input id="lPrice" inputmode="numeric" placeholder="3,500" /></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label for="lCondition">Condition</label><select id="lCondition"><option>Used</option><option>New</option><option>Refurbished</option></select></div>
-        <div class="field"><label for="lContact">Contact</label><input id="lContact" placeholder="05X XXX XXXX or email" /></div>
-      </div>
-      <div class="field"><label for="lLink">Link, optional</label><input id="lLink" placeholder="Dubizzle or listing URL" /></div>
-      <div class="field"><label for="lDesc">Notes, optional</label><textarea id="lDesc" placeholder="Mileage, condition, why you're selling"></textarea></div>
-      <button class="pill pill-wide" onclick="submitListing()"><span>Submit listing</span></button>
-      <div id="sellStatus" role="status"></div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast" role="status"></div>
-
-<script src="data.js"></script>
-<script src="search.js"></script>
-<script src="planner.js"></script>
-<script src="app.js"></script>
+<script src="/app.js" defer></script>
+<script src="/data.js" defer></script>
+<script src="/fx.js" defer></script>
+<script src="/search.js" defer></script>
 </body>
 </html>

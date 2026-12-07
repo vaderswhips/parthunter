@@ -1,13 +1,1 @@
-<svg viewBox="-120 -120 240 240" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#e63b1e">
-  <circle cx="0" cy="0" r="80" stroke-width="4"/>
-  <circle cx="0" cy="0" r="48" stroke-width="1" stroke-dasharray="5 7"/>
-  <circle cx="0" cy="0" r="8" fill="#e63b1e" stroke="none"/>
-  <line x1="-80" y1="0" x2="-22" y2="0" stroke-width="4"/>
-  <line x1="22" y1="0" x2="80" y2="0" stroke-width="4"/>
-  <line x1="0" y1="-80" x2="0" y2="-22" stroke-width="4"/>
-  <line x1="0" y1="22" x2="0" y2="80" stroke-width="4"/>
-  <line x1="-108" y1="-108" x2="-90" y2="-90" stroke-width="2.5"/>
-  <line x1="90" y1="-90" x2="108" y2="-108" stroke-width="2.5"/>
-  <line x1="-108" y1="108" x2="-90" y2="90" stroke-width="2.5"/>
-  <line x1="90" y1="90" x2="108" y2="108" stroke-width="2.5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#6D001A"/><g fill="none" stroke="#FFFFFF" stroke-width="5"><circle cx="32" cy="32" r="19"/><path d="M13 32h9M42 32h9M32 13v9M32 42v9"/></g><circle cx="32" cy="32" r="4.5" fill="#FFFFFF"/></svg>
