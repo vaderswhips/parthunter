@@ -91,12 +91,18 @@ export default async function handler(req, res) {
       }
     } catch (e) { console.error('rate check error', e); }
 
+    // When photos are lost, the reason is kept on the listing so the approvals page can say why.
     if (!blobConfigured()) {
       console.warn('Sell a part: photos arrived but no Blob store is connected, so they were not saved.');
       photosDropped = true;
+      listing.photosLost = { sent: sent.photos.length, why: 'no-store' };
     } else {
       try { listing.photos = await storePhotos(id, sent.photos); }
-      catch (e) { console.error('blob error', e); photosDropped = true; }
+      catch (e) {
+        console.error('blob error', e);
+        photosDropped = true;
+        listing.photosLost = { sent: sent.photos.length, why: 'refused', detail: String((e && e.message) || e).slice(0, 300) };
+      }
     }
   }
 

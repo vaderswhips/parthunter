@@ -233,11 +233,22 @@ function card(l, mode, actions, auth = '', level = 'h3') {
       ${get.text ? `<div><dt>Buyers get</dt><dd>${get.text}</dd></div>` : ''}
     </dl>
     ${get.warn ? `<p class="warn">${esc(get.warn)}</p>` : ''}
-    ${photos.length ? '' : '<p class="no-photos">This listing has no photos.</p>'}
+    ${photos.length ? '' : lostHtml(l)}
   </div>
   ${photosHtml(l, mode, auth)}
   </div>
   ${actions ? `<div class="acts">${actions}</div>` : ''}</article>`;
+}
+
+// A listing with no photos: either none were sent, or they were sent and could not be stored.
+function lostHtml(l) {
+  const lost = l.photosLost;
+  if (!lost || !lost.sent) return '<p class="no-photos">The seller did not add photos to this listing.</p>';
+  const count = lost.sent === 1 ? '1 photo' : `${Number(lost.sent)} photos`;
+  if (lost.why === 'no-store') {
+    return `<p class="warn">The seller added ${count}, but photo storage was not switched on yet, so ${lost.sent === 1 ? 'it was' : 'they were'} not saved. The seller was told. Photos sent once storage is on will show here.</p>`;
+  }
+  return `<p class="warn">The seller added ${count}, but the photo storage refused ${lost.sent === 1 ? 'it' : 'them'}, so nothing was saved. The seller was told.${lost.detail ? ` What the storage said: <code>${esc(lost.detail)}</code>` : ''}</p>`;
 }
 
 function approveLabel(l) {
@@ -383,7 +394,8 @@ export default async function handler(req, res) {
     <h1>Approvals</h1>
     <p class="lead">Nothing a seller sends is public until you approve it here. Photos are yours to keep or remove one by one.</p>
     ${flash ? `<p class="flash" role="status">${DONE}<span>${flash}</span></p>` : ''}
+    ${blobConfigured() ? '' : `<p class="note" id="storageOff"><b>Photo uploads are off.</b> No photo storage is connected to this project yet, so listings arrive without their photos. In Vercel open this project, go to <b>Storage</b>, create a <b>Blob</b> store with <b>Public</b> access, then redeploy. This note disappears once it is on.</p>`}
     <section class="group" id="waiting" aria-labelledby="waitingTitle"><div class="group-head"><h2 id="waitingTitle">Waiting for you</h2><span class="count">${pending.length}</span></div>${pendingHtml}</section>
     <section class="group" id="live" aria-labelledby="liveTitle"><div class="group-head"><h2 id="liveTitle">Live on the site</h2><span class="count">${live.length}</span></div>${liveHtml}</section>
-    ${blobConfigured() ? '' : `<p class="foot">Photo uploads are off because no Blob store is connected to this project yet. Listings still arrive, without photos. In Vercel open this project, go to <b>Storage</b>, create a <b>Blob</b> store with <b>Public</b> access, then redeploy.</p>`}`, top));
+`, top));
 }
