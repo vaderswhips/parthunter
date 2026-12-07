@@ -10,7 +10,7 @@
       "maxDuration": 30
     },
     "api/submit-listing.js": {
-      "maxDuration": 15
+      "maxDuration": 30
     },
     "api/moderate.js": {
       "maxDuration": 15

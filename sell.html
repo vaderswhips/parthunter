@@ -95,8 +95,21 @@
           </div>
         </div>
         <p class="field-help" id="contactHelp">Buyers reach you through a public contact link on your listing. A UAE mobile number opens a WhatsApp chat, any other number opens a call, and an email address opens an email.</p>
+        <div class="field" id="f-photos">
+          <span class="field-label" id="photosLabel">Photos <span class="field-optional">(optional, up to 4)</span></span>
+          <div class="shots" id="shots">
+            <ul class="shot-list" id="shotList" role="list" aria-labelledby="photosLabel"></ul>
+            <label class="shot-add" id="shotAdd">
+              <input class="sr-only" id="lPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photosHelp">
+              <svg class="shot-plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="shotAddText">Add photos</span>
+            </label>
+          </div>
+          <p class="field-help" id="photosHelp">The first photo goes on the card. Photos are checked with your listing before anything is shown. Only add photos you took yourself or have permission to use.</p>
+          <p class="sr-only" id="shotStatus" role="status"></p>
+        </div>
         <div class="field" id="f-link">
-          <label class="field-label" for="lLink">Link to photos or an existing ad <span class="field-optional">(optional)</span></label>
+          <label class="field-label" for="lLink">Link to more photos or an existing ad <span class="field-optional">(optional)</span></label>
           <input class="input" id="lLink" name="link" type="url" inputmode="url" placeholder="https://…" autocomplete="off" spellcheck="false" maxlength="300">
         </div>
         <div class="field" id="f-description">
@@ -114,8 +127,8 @@
       <h2 class="h3" id="sellHow">How listings work</h2>
       <ol class="steps-plain">
         <li>You send the listing. Nothing is public yet.</li>
-        <li>PartHunter checks it. Listings that are not car parts, or that look like spam, are not approved.</li>
-        <li>Once approved, it shows in search as a card with a white edge and a link to contact you.</li>
+        <li>PartHunter checks it, photos included. Listings that are not car parts, or that look like spam, are not approved.</li>
+        <li>Once approved, it shows in search as a card with a white edge, your photos and a link to contact you.</li>
         <li>To change or remove it, email <a href="mailto:partner@parthunter.ae" translate="no">partner@parthunter.ae</a>.</li>
       </ol>
     </aside>

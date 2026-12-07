@@ -45,6 +45,7 @@
   /* ---------------------------------------------------------------- the part pop-up */
   var quick = null;       // the <dialog>
   var quickBody = null;
+  var shown = null;       // the part the pop-up is showing
   var quickItems = null;  // the loaded catalogue
   var opener = null;
   var pushed = false;
@@ -78,14 +79,26 @@
   function miniHTML(item) {
     var pic = PH.photo ? PH.photo(item.img, 160) : null;
     return '<li><a class="mini-card" href="' + esc(item.url || '#') + '" data-key="' + esc(item.key) + '"' + (item.url ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-      '<span class="plate">' + (pic ? '<img src="' + esc(pic.src) + '"' + (pic.srcset ? ' srcset="' + esc(pic.srcset) + '"' : '') + ' alt="" width="160" height="160" loading="lazy" decoding="async">' : 'No photo') + '</span>' +
+      '<span class="plate' + (pic && item.kind === 'private' ? ' plate-photo' : '') + '">' + (pic ? '<img src="' + esc(pic.src) + '"' + (pic.srcset ? ' srcset="' + esc(pic.srcset) + '"' : '') + ' alt="" width="160" height="160" loading="lazy" decoding="async">' : 'No photo') + '</span>' +
       '<span class="mini-title">' + esc(item.title) + '</span>' +
       '<span class="mini-price row-price">' + priceHTML(item) + '</span></a></li>';
   }
 
   function fillQuick(item) {
+    shown = item;
     var isPrivate = item.kind === 'private';
     var pic = PH.photo ? PH.photo(item.img, 360) : null;
+    /* A private seller's own photos: the first one large, the rest as small buttons under it */
+    var shots = isPrivate && item.photos && item.photos.length ? item.photos : null;
+    var photoHTML;
+    if (shots) {
+      photoHTML = '<div class="quick-shots"><div class="quick-photo plate plate-photo"><img id="quickShot" src="' + esc(shots[0].url) + '" alt="Photo 1 of ' + shots.length + ' from the seller" width="720" height="720" decoding="async"></div>' +
+        (shots.length > 1 ? '<ul class="quick-thumbs" role="list">' + shots.map(function (shot, i) {
+          return '<li><button class="quick-thumb" type="button" data-shot="' + i + '"' + (i === 0 ? ' aria-current="true"' : '') + ' aria-label="Show photo ' + (i + 1) + ' of ' + shots.length + '"><img src="' + esc(shot.thumb) + '" alt="" width="96" height="96" decoding="async"></button></li>';
+        }).join('') + '</ul>' : '') + '</div>';
+    } else {
+      photoHTML = '<div class="quick-photo plate">' + (pic ? '<img src="' + esc(pic.src) + '"' + (pic.srcset ? ' srcset="' + esc(pic.srcset) + '"' : '') + ' alt="" width="360" height="360" decoding="async">' : 'No photo') + '</div>';
+    }
     var newTab = !(isPrivate && (item.contact === 'email' || item.contact === 'phone'));
     var facts = [];
     if (item.condition) facts.push('<span class="chip">' + esc(item.condition) + '</span>');
@@ -93,7 +106,7 @@
     else facts.push('<span class="chip chip-amber">Private seller</span>');
     var more = similar(item);
     quickBody.innerHTML =
-      '<div class="quick-photo plate">' + (pic ? '<img src="' + esc(pic.src) + '"' + (pic.srcset ? ' srcset="' + esc(pic.srcset) + '"' : '') + ' alt="" width="360" height="360" decoding="async">' : 'No photo') + '</div>' +
+      photoHTML +
       '<div class="quick-info">' +
         '<p class="quick-facts">' + facts.join('') + '</p>' +
         '<h2 class="quick-title" id="quickTitle" tabindex="-1">' + esc(item.title) + '</h2>' +
@@ -127,6 +140,20 @@
 
     quick.addEventListener('click', function (event) {
       if (event.target === quick || event.target.closest('.quick-close')) { closeQuick(); return; }
+      var thumb = event.target.closest('[data-shot]');
+      if (thumb && shown && shown.photos) {
+        var at = Number(thumb.getAttribute('data-shot'));
+        var big = document.getElementById('quickShot');
+        if (big && shown.photos[at]) {
+          big.classList.remove('is-loaded');
+          big.src = shown.photos[at].url;
+          big.alt = 'Photo ' + (at + 1) + ' of ' + shown.photos.length + ' from the seller';
+          Array.prototype.forEach.call(quick.querySelectorAll('[data-shot]'), function (b) {
+            if (b === thumb) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+          });
+        }
+        return;
+      }
       var share = event.target.closest('[data-share]');
       if (share) {
         var url = share.getAttribute('data-share');

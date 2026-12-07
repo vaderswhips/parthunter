@@ -296,7 +296,7 @@
     drawLegend();
   }
 
-  /* The note about blue rows only shows while a blue row is in the list on screen */
+  /* The note about private sellers only shows while one of their cards is in the list on screen */
   function drawLegend() {
     var onScreen = results.slice(0, shown);
     var any = false;

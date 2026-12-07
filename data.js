@@ -64,6 +64,12 @@
     var fit = PH.clean(l.fit);
     var url = safeUrl(l.url);
     var extra = webUrl(l.link);
+    /* The seller's own photos, the ones kept when the listing was approved. The first is on the card. */
+    var shots = (Array.isArray(l.photos) ? l.photos : []).map(function (p) {
+      var full = p && /^https:\/\/\S+$/i.test(String(p.url)) ? String(p.url) : null;
+      var small = p && /^https:\/\/\S+$/i.test(String(p.thumb)) ? String(p.thumb) : null;
+      return full && small ? { url: full, thumb: small } : null;
+    }).filter(Boolean).slice(0, 4);
     return {
       key: 'p:' + (l.id || index) + ':' + title,
       kind: 'private',
@@ -73,7 +79,8 @@
       from: false,
       condition: PH.clean(l.condition) || 'Used',
       available: true,
-      img: null,
+      img: shots.length ? shots[0].thumb : null,
+      photos: shots,
       url: url,
       contact: contactKind(url),
       /* The seller's own link to photos or an ad, shown beside the contact link */
@@ -332,7 +339,7 @@
     var plate;
     var pic = photo(item.img, 280);
     if (pic) {
-      plate = '<span class="plate"><img src="' + esc(pic.src) + '"' + (pic.srcset ? ' srcset="' + esc(pic.srcset) + '"' : '') +
+      plate = '<span class="plate' + (isPrivate ? ' plate-photo' : '') + '"><img src="' + esc(pic.src) + '"' + (pic.srcset ? ' srcset="' + esc(pic.srcset) + '"' : '') +
         ' alt="" width="280" height="280" decoding="async"' + (opts.eager ? ' fetchpriority="high"' : ' loading="lazy"') + '></span>';
     } else {
       plate = '<span class="plate">No photo</span>';

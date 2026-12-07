@@ -78,3 +78,11 @@ One spring curve everywhere: cubic-bezier(.32,.72,0,1).
 - The pop-up is a real dialog: focus moves in and returns.
 - The ring has arrow buttons, and edge-on cards are hidden from touch and keyboard.
 - No sideways scroll from 320px up.
+
+## Photos on listings and the approvals page (added 7 December 2026)
+
+- **Photo picker (Sell a part).** Up to four square tiles in one row on desktop, two by two on a phone. The last slot is a dashed "Add photos" tile. Each photo tile has a round remove button in the top right corner with a full-size tap area, and the first tile carries a small mono tag, "On the card". No drag handles, no captions.
+- **Seller photos on cards.** A private seller's photo fills its tile (`.plate-photo`, cover, no padding). Shop product shots stay whole on a white tile. The two must never be mixed.
+- **Part pop-up gallery.** One large photo, then up to four small square buttons under it. The current one has a white edge. No arrows, no dots, no autoplay.
+- **Approvals page (`/api/moderate`).** A working screen, not a showpiece: same black, card grey, white text and burgundy, Clash Display for the page title and listing names, Geist for everything else, Geist Mono for prices, counts and dates. One burgundy button per card (Approve). Reject, Delete and Remove photo are quiet outline buttons that ask before they act. Each waiting photo has a Keep tick under it; an unticked photo goes grey with a dashed edge and the words "Will be deleted". No animation beyond state changes.
+
