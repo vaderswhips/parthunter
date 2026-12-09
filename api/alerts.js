@@ -41,20 +41,20 @@ export default async function handler(req, res) {
   const act = String(body.do || q.do || '');
   const t = String(body.t || q.t || '');
   if (id || act) {
-    if (!ready()) return result(res, 503, 'Alerts are not available right now.', 'Try the link again later.');
+    if (!ready()) return result(res, 503, 'Alerts are not available right now', 'Try the link again later.');
     if (!/^[a-z0-9]+$/.test(id) || !['confirm', 'stop'].includes(act) || !safeEq(t, alertToken(id, act))) {
-      return result(res, 400, 'This link does not work.', 'It may have been cut off when it was copied. Open it again from the email.');
+      return result(res, 400, 'This link does not work', 'It may have been cut off when it was copied. Open it again from the email.');
     }
     let alert = null;
     try { const raw = await db.get(`alert:${id}`); alert = raw ? JSON.parse(raw) : null; }
-    catch (e) { console.error('alerts: read failed', e); return result(res, 500, 'That did not work.', 'Try the link again in a moment.'); }
-    if (!alert) return result(res, 404, 'This alert is already off.', 'It was stopped, or it was never confirmed and has expired.');
+    catch (e) { console.error('alerts: read failed', e); return result(res, 500, 'That did not work', 'Try the link again in a moment.'); }
+    if (!alert) return result(res, 404, 'This alert is already off', 'It was stopped, or it was never confirmed and has expired.');
 
     if (req.method !== 'POST') {
       const form = `<form class="confirm-form" method="post" action="/api/alerts"><input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="do" value="${esc(act)}"><input type="hidden" name="t" value="${esc(t)}">
 <button class="btn btn-action" type="submit">${act === 'confirm' ? 'Yes, email me' : 'Stop this alert'}</button></form>`;
       if (act === 'confirm') {
-        return result(res, 200, alert.confirmed ? 'This alert is already on.' : 'Turn this alert on?', `PartHunter will email <strong>${esc(alert.email)}</strong> when a part matching <strong>${esc(alert.q)}</strong> is listed or comes back in stock. Every email has a link to stop it.`, alert.confirmed ? '' : form);
+        return result(res, 200, alert.confirmed ? 'This alert is already on' : 'Turn this alert on?', `PartHunter will email <strong>${esc(alert.email)}</strong> when a part matching <strong>${esc(alert.q)}</strong> is listed or comes back in stock. Every email has a link to stop it.`, alert.confirmed ? '' : form);
       }
       return result(res, 200, 'Stop this alert?', `You will get no more emails about <strong>${esc(alert.q)}</strong>, and PartHunter deletes your email address for this alert.`, form);
     }
@@ -67,13 +67,13 @@ export default async function handler(req, res) {
           await db.set(`alert:${id}`, JSON.stringify(alert));
           await db.zadd('alerts:on', Date.now(), id);
         }
-        return result(res, 200, 'Alert is on.', `You will get an email when a part matching <strong>${esc(alert.q)}</strong> is listed or comes back in stock. Shop stock is checked once a day, private listings the moment they are approved.`);
+        return result(res, 200, 'Alert is on', `You will get an email when a part matching <strong>${esc(alert.q)}</strong> is listed or comes back in stock. Shop stock is checked once a day, private listings the moment they are approved.`);
       }
       await removeAlert(id);
-      return result(res, 200, 'Alert stopped.', `No more emails about <strong>${esc(alert.q)}</strong>. Your email address for this alert is deleted.`);
+      return result(res, 200, 'Alert stopped', `No more emails about <strong>${esc(alert.q)}</strong>. Your email address for this alert is deleted.`);
     } catch (e) {
       console.error('alerts: change failed', e);
-      return result(res, 500, 'That did not work.', 'Try the link again in a moment.');
+      return result(res, 500, 'That did not work', 'Try the link again in a moment.');
     }
   }
 

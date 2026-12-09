@@ -14,7 +14,7 @@ import { sendSitemap } from './_sitemap.js';
 const SHOWN = 120;
 
 function notFound(res, failed) {
-  const body = `<main id="main"><section class="page-hero"><div class="wrap"><h1 class="display">${failed ? 'The parts did not load.' : 'No page here.'}</h1>
+  const body = `<main id="main"><section class="page-hero"><div class="wrap"><h1 class="display">${failed ? 'The parts did not load' : 'No page here'}</h1>
 <p class="lead">${failed ? 'The shops could not be reached just now. Try again in a minute.' : 'That part type or car is not one PartHunter has a page for.'}</p>
 <div class="page-hero-actions"><a class="pill pill-red pill-lg" href="/">Search all parts<span class="pill-ic">${ICON_OUT}</span></a><a class="pill pill-ghost pill-lg" href="/parts">Browse by type or car</a></div></div></section></main>`;
   send(res, failed ? 503 : 404, page({ title: 'Page not found | PartHunter', description: 'This page is not on PartHunter.', path: '/parts', body, noindex: true }), failed ? 'no-store' : CACHE_BRIEF);
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
   if (!a) {
     const trail = [{ name: 'Parts', path: '/parts' }];
     const body = `<main id="main"><section class="page-hero"><div class="wrap">
-<h1 class="display">Every part, <span class="display-dim">by type or by car.</span></h1>
+<h1 class="display">Every part, <span class="display-dim">by type or by car</span></h1>
 <p class="lead">${plural(cat.items.length, 'part is', 'parts are')} listed on PartHunter right now, from ${esc(from)}. Pick a type or a car, or <a href="/">search for the exact part</a>.</p>
 </div></section>
 <div class="wrap cat-body">

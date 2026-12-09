@@ -14,7 +14,7 @@ function goLabel(item) {
 }
 
 function missing(res, failed) {
-  const body = `<main id="main"><section class="page-hero"><div class="wrap"><h1 class="display">${failed ? 'The parts did not load.' : 'This part is no longer listed.'}</h1>
+  const body = `<main id="main"><section class="page-hero"><div class="wrap"><h1 class="display">${failed ? 'The parts did not load' : 'This part is no longer listed'}</h1>
 <p class="lead">${failed ? 'The shops could not be reached just now. Try again in a minute.' : 'It was sold, removed by the seller, or the shop took it off their store.'}</p>
 <div class="page-hero-actions"><a class="pill pill-red pill-lg" href="/">Search all parts<span class="pill-ic">${ICON_OUT}</span></a><a class="pill pill-ghost pill-lg" href="/parts">Browse by type or car</a></div></div></section></main>`;
   send(res, failed ? 503 : 404, page({ title: failed ? 'Parts did not load | PartHunter' : 'Part no longer listed | PartHunter', description: 'This part is not listed on PartHunter right now.', path: '/parts', body, noindex: true }), failed ? 'no-store' : CACHE_BRIEF);
