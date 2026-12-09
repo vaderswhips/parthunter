@@ -206,4 +206,25 @@
 
   /* The opening animation is for the first page of a visit only. */
   window.setTimeout(function () { root.classList.remove('intro'); }, 1800);
+  /* ---------- counting taps that leave for a shop or a seller ----------
+     A link marked data-out sends one small note to /api/click as it is followed: who it goes to and
+     which part. Nothing about the person is sent. A tap that only opens the pop-up is not followed,
+     so it is not counted. */
+  function countOut(event) {
+    if (event.defaultPrevented) return;
+    var link = event.target && event.target.closest ? event.target.closest('a[data-out]') : null;
+    if (!link) return;
+    var note = JSON.stringify({
+      k: link.getAttribute('data-out'),
+      s: link.getAttribute('data-out-seller') || '',
+      p: link.getAttribute('data-out-page') || ''
+    });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/click', new Blob([note], { type: 'application/json' }));
+      else fetch('/api/click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: note, keepalive: true }).catch(function () { /* not counted */ });
+    } catch (e) { /* not counted */ }
+  }
+  /* On the window, so it runs after every other click handler has had its say */
+  window.addEventListener('click', countOut);
+  window.addEventListener('auxclick', function (event) { if (event.button === 1) countOut(event); });
 })();

@@ -121,6 +121,15 @@ export function readLink(raw) {
   }
 }
 
+// A listing's own page on PartHunter: its title as words, then its id.
+export function slugify(text) {
+  return String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'part';
+}
+export function listingPage(l) {
+  return l && l.id ? `/part/${slugify(l.title)}-x${l.id}` : null;
+}
+
 // What a buyer gets for one approved listing.
 //   url      the way to reach the seller: a WhatsApp chat, a call or an email
 //   contact  which of those it is: "whatsapp", "phone" or "email"
@@ -146,6 +155,7 @@ export function publicListing(l) {
     listed: l.approvedAt || l.submittedAt || null,
     url: reach ? reach.href : adLink,
     contact: reach ? reach.kind : (adLink ? 'link' : null),
-    link: reach ? adLink : null
+    link: reach ? adLink : null,
+    page: listingPage(l)
   };
 }

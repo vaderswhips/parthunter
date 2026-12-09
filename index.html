@@ -48,6 +48,7 @@
       <div class="site-nav-list">
         <a class="nav-link" href="/" aria-current="page">Search</a>
         <a class="nav-link" href="/buildai" translate="no">BuildAI</a>
+        <a class="nav-link" href="/wanted">Wanted</a>
         <a class="nav-link" href="/shops">For shops</a>
         <a class="nav-link" href="/sell">Sell a part</a>
       </div>
@@ -144,6 +145,22 @@
         <button class="pill pill-ghost" type="button" id="moreBtn">Show more<span class="pill-ic"><svg class="i" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></span></button>
         <span class="more-count" id="moreCount"></span>
       </div>
+      <div class="after needs-js" id="after" hidden>
+        <form class="after-alert" id="alertForm" novalidate hidden>
+          <h3 class="after-title">Not listed yet?</h3>
+          <p class="after-text">Get an email when <strong id="alertWhat"></strong> is listed or back in stock.</p>
+          <div class="alert-row" id="f-alert">
+            <label class="field-label" for="alertEmail">Your email</label>
+            <div class="alert-line">
+              <input class="input" id="alertEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254">
+              <button class="btn btn-action" type="submit" id="alertBtn">Alert me</button>
+            </div>
+          </div>
+          <p class="after-small">One email to confirm, then only when it shows up. Every email has a link to stop it. See the <a href="/privacy#alerts">privacy policy</a>.</p>
+        </form>
+        <p class="after-done" id="alertDone" role="status" tabindex="-1" hidden></p>
+        <p class="after-wanted"><span id="wantedLead">Or let sellers come to you:</span> <a id="wantedLink" href="/wanted">post a wanted ad</a>.</p>
+      </div>
       <noscript><p class="state">PartHunter needs JavaScript to load the parts.</p></noscript>
     </div>
   </section>
@@ -226,7 +243,9 @@
         <div class="footer-col">
           <a href="/">Search</a>
           <a href="/buildai" translate="no">BuildAI</a>
+          <a href="/parts">All parts</a>
           <a href="/sell">Sell a part</a>
+          <a href="/wanted">Wanted</a>
           <a href="/shops">For shops</a>
         </div>
         <div class="footer-col">

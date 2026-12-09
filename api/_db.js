@@ -67,6 +67,26 @@ export const db = {
     if (n === 1) await rest('EXPIRE', key, seconds);
     return n;
   },
+  async incr(key) {
+    return TCP_URL ? (await client()).incr(key) : Number(await rest('INCR', key));
+  },
+  // True the first time a key is seen, false if it was seen in the last `seconds`.
+  async once(key, seconds) {
+    if (TCP_URL) return (await (await client()).set(key, '1', { NX: true, EX: seconds })) === 'OK';
+    return (await rest('SET', key, '1', 'NX', 'EX', seconds)) === 'OK';
+  },
+  // Adds one to a member's score in a sorted set.
+  async zincr(zset, member) {
+    return TCP_URL ? (await client()).zIncrBy(zset, 1, member) : rest('ZINCRBY', zset, 1, member);
+  },
+  // The n highest-scored members: [{ member, score }]
+  async ztop(zset, n) {
+    if (TCP_URL) return (await (await client()).zRangeWithScores(zset, 0, n - 1, { REV: true })).map(x => ({ member: x.value, score: Number(x.score) }));
+    const flat = (await rest('ZRANGE', zset, 0, n - 1, 'REV', 'WITHSCORES')) || [];
+    const out = [];
+    for (let i = 0; i + 1 < flat.length; i += 2) out.push({ member: flat[i], score: Number(flat[i + 1]) });
+    return out;
+  },
   async zrem(zset, member) {
     return TCP_URL ? (await client()).zRem(zset, member) : rest('ZREM', zset, member);
   },

@@ -17,6 +17,24 @@
     },
     "api/listings.js": {
       "maxDuration": 15
+    },
+    "api/part.js": {
+      "maxDuration": 30
+    },
+    "api/parts.js": {
+      "maxDuration": 30
+    },
+    "api/alerts.js": {
+      "maxDuration": 15
+    },
+    "api/alerts-run.js": {
+      "maxDuration": 60
+    },
+    "api/wanted.js": {
+      "maxDuration": 15
+    },
+    "api/click.js": {
+      "maxDuration": 10
     }
   },
   "headers": [
@@ -47,7 +65,7 @@
       ]
     },
     {
-      "source": "/(buildai|sell|shops|privacy|terms)",
+      "source": "/(buildai|sell|shops|privacy|terms|wanted|parts)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -56,7 +74,16 @@
       ]
     },
     {
-      "source": "/api/(.*)",
+      "source": "/(part|parts)/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' https: data:; style-src 'self' https://api.fontshare.com; script-src 'self'; font-src 'self' https://cdn.fontshare.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/api/((?!part).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -81,6 +108,34 @@
           "value": "public, max-age=604800"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/part/:slug",
+      "destination": "/api/part?slug=:slug"
+    },
+    {
+      "source": "/parts",
+      "destination": "/api/parts"
+    },
+    {
+      "source": "/parts/:a",
+      "destination": "/api/parts?a=:a"
+    },
+    {
+      "source": "/parts/:a/:b",
+      "destination": "/api/parts?a=:a&b=:b"
+    },
+    {
+      "source": "/sitemap-live.xml",
+      "destination": "/api/parts?sitemap=1"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/alerts-run",
+      "schedule": "0 5 * * *"
     }
   ]
 }

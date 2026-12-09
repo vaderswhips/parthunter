@@ -225,6 +225,7 @@
     terms.innerHTML = '';
     terms.hidden = true;
     body.classList.add('is-failed');
+    after.hidden = true;
     list.setAttribute('aria-busy', 'false');
     drawState('<div class="state"><p class="state-lead">The shops could not be reached. Check your connection and try again. If it keeps happening, the problem is on PartHunter\u2019s side.</p>' +
       '<div class="state-actions"><button class="btn btn-action" type="button" data-act="retry">Try again</button></div></div>');
@@ -270,11 +271,88 @@
     });
   }
 
+  /* ---------- after the results: a part alert, and the way to a wanted post ---------- */
+
+  var after = document.getElementById('after');
+  var alertForm = document.getElementById('alertForm');
+  var alertEmail = document.getElementById('alertEmail');
+  var alertBtn = document.getElementById('alertBtn');
+  var alertDone = document.getElementById('alertDone');
+  var alertsOn = false;       /* the server says whether alerts can be used */
+  var alertFor = null;        /* the search an alert was just set for */
+
+  function alertError(message) {
+    var row = document.getElementById('f-alert');
+    var old = row.querySelector('.field-error');
+    if (old) old.remove();
+    if (!message) { alertEmail.removeAttribute('aria-invalid'); alertEmail.removeAttribute('aria-describedby'); return; }
+    var p = document.createElement('p');
+    p.className = 'field-error';
+    p.id = 'alertError';
+    p.setAttribute('role', 'alert');
+    p.textContent = message;
+    row.appendChild(p);
+    alertEmail.setAttribute('aria-invalid', 'true');
+    alertEmail.setAttribute('aria-describedby', 'alertError');
+  }
+
+  /* Shown under the results whenever a real search is on, with or without results */
+  function drawAfter() {
+    var on = !!catalogue && searching();
+    after.hidden = !on;
+    if (!on) return;
+    var justSet = alertFor !== null && alertFor === state.q;
+    document.getElementById('alertWhat').textContent = '“' + state.q + '”';
+    alertForm.hidden = !alertsOn || justSet;
+    alertDone.hidden = !justSet;
+    if (!justSet) alertError('');
+    document.getElementById('wantedLead').textContent = alertsOn ? 'Or let sellers come to you:' : 'Not listed yet? Let sellers come to you:';
+    document.getElementById('wantedLink').href = '/wanted?part=' + encodeURIComponent(state.q);
+  }
+
+  alertForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = alertEmail.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      alertError('Enter your email address, like name@example.com.');
+      alertEmail.focus();
+      return;
+    }
+    alertError('');
+    var asked = state.q;
+    alertBtn.disabled = true;
+    alertBtn.textContent = 'Sending\u2026';
+    fetch('/api/alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, q: asked })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (result) {
+      if (!result.ok) { alertError(PH.clean(result.data && result.data.error) || 'The alert could not be set. Try again in a moment.'); return; }
+      alertFor = asked;
+      alertDone.textContent = 'Check your inbox. We sent a link to ' + email + ': the alert for \u201C' + asked + '\u201D starts once you open it and press the button.';
+      drawAfter();
+      alertDone.focus({ preventScroll: true });
+    }).catch(function () {
+      alertError('The alert could not be sent. Check your connection and try again.');
+    }).then(function () {
+      alertBtn.disabled = false;
+      alertBtn.textContent = 'Alert me';
+    });
+  });
+
+  fetch('/api/alerts?status=1').then(function (res) { return res.ok ? res.json() : {}; }).then(function (data) {
+    alertsOn = !!(data && data.on);
+    drawAfter();
+  }).catch(function () { /* alerts stay hidden */ });
+
   function render(mode) {
     if (!catalogue) return;
     results = PH.catalogue.search(catalogue.items, state);
     var n = results.length;
     drawTitle(n);
+    drawAfter();
     legend.hidden = true;
     list.setAttribute('aria-busy', 'false');
     if (!n) {

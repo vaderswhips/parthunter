@@ -28,6 +28,25 @@
     return null;
   }
 
+  /* A part's own page on PartHunter, as the server names it */
+  function pagePath(value) {
+    return typeof value === 'string' && /^\/part\/[A-Za-z0-9%._~-]+$/.test(value) ? value : null;
+  }
+
+  /* A link to a shop's store carries a tag, so the shop's own visitor numbers show the visit came from PartHunter */
+  function tagged(url) {
+    if (!url || !/^https?:\/\//i.test(url) || /[?&]utm_source=/i.test(url)) return url;
+    var hash = url.indexOf('#');
+    var base = hash > -1 ? url.slice(0, hash) : url;
+    return base + (base.indexOf('?') > -1 ? '&' : '?') + 'utm_source=parthunter&utm_medium=referral' + (hash > -1 ? url.slice(hash) : '');
+  }
+
+  /* What an outbound link tells the click counter (see app.js) */
+  function outAttrs(item) {
+    return ' data-out="' + (item.kind === 'private' ? 'private' : 'shop') + '" data-out-seller="' + PH.esc(item.seller) + '"' +
+      (item.page ? ' data-out-page="' + PH.esc(item.page) + '"' : '');
+  }
+
   function contactKind(url) {
     if (!url) return null;
     if (/^mailto:/i.test(url)) return 'email';
@@ -51,6 +70,8 @@
       available: p.available !== false,
       img: p.img || null,
       url: safeUrl(p.url),
+      out: tagged(safeUrl(p.url)),
+      page: pagePath(p.page),
       note: '',
       listed: null,
       order: index,
@@ -82,6 +103,8 @@
       img: shots.length ? shots[0].thumb : null,
       photos: shots,
       url: url,
+      out: url,
+      page: pagePath(l.page),
       contact: contactKind(url),
       /* The seller's own link to photos or an ad, shown beside the contact link */
       extra: extra && extra !== url ? extra : null,
@@ -220,6 +243,14 @@
     return total;
   }
 
+  var PART_TYPES = [
+    ['Coilovers', 'coilover'], ['Carbon fibre', 'carbon fibre'], ['Spoilers', 'spoiler'], ['Downpipes', 'downpipe'],
+    ['Intakes', 'intake'], ['Wheels', 'wheel'], ['Exhausts', 'exhaust'], ['Grilles', 'grille'],
+    ['Mirror caps', 'mirror cap'], ['Charge pipes', 'charge pipe'], ['Diffusers', 'diffuser'], ['Front lips', 'front lip'],
+    ['Side skirts', 'side skirt'], ['Brakes', 'brake'], ['Turbos', 'turbo'], ['Intercoolers', 'intercooler'],
+    ['Injectors', 'injector'], ['Tuning', 'tuning']
+  ];
+
   function defaultRank(item) {
     if (item.kind === 'shop') return item.available ? 0 : 2;
     return 1;
@@ -290,13 +321,6 @@
     }).join('').replace(/<\/mark> <mark>/g, ' ');
   }
 
-  var PART_TYPES = [
-    ['Coilovers', 'coilover'], ['Carbon fibre', 'carbon fibre'], ['Spoilers', 'spoiler'], ['Downpipes', 'downpipe'],
-    ['Intakes', 'intake'], ['Wheels', 'wheel'], ['Exhausts', 'exhaust'], ['Grilles', 'grille'],
-    ['Mirror caps', 'mirror cap'], ['Charge pipes', 'charge pipe'], ['Diffusers', 'diffuser'], ['Front lips', 'front lip'],
-    ['Side skirts', 'side skirt'], ['Brakes', 'brake'], ['Turbos', 'turbo'], ['Intercoolers', 'intercooler'],
-    ['Injectors', 'injector'], ['Tuning', 'tuning']
-  ];
 
   /* Part types that really are listed right now, most stocked first. */
   function partTypes(items, limit) {
@@ -379,19 +403,20 @@
       '<span class="row-buy">' + price + go + '</span>';
 
     var open = item.url
-      ? '<a class="row-link" href="' + esc(item.url) + '"' + (newTab ? ' target="_blank" rel="noopener noreferrer"' : '') + '>'
+      ? '<a class="row-link" href="' + esc(item.out || item.url) + '"' + (newTab ? ' target="_blank" rel="' + (isPrivate ? 'noopener noreferrer' : 'noopener') + '"' : '') + outAttrs(item) + '>'
       : '<div class="row-link">';
     var close = item.url ? '</a>' : '</div>';
 
     /* A private seller who also gave a link to photos or an ad gets it as a second link under the row */
     var extra = isPrivate && item.extra
-      ? '<a class="row-extra" href="' + esc(item.extra) + '" target="_blank" rel="noopener noreferrer">Seller\u2019s photos or ad' + PH.icon('out', 'icon-sm') + '<span class="sr-only"> (opens in a new tab)</span></a>'
+      ? '<a class="row-extra" href="' + esc(item.extra) + '" target="_blank" rel="noopener noreferrer"' + outAttrs(item) + '>Seller\u2019s photos or ad' + PH.icon('out', 'icon-sm') + '<span class="sr-only"> (opens in a new tab)</span></a>'
       : '';
 
     return '<li class="' + classes + '" data-key="' + esc(item.key) + '">' + open + inner + close + extra + '</li>';
   }
 
   PH.photo = photo;
+  PH.outAttrs = outAttrs;
 
   PH.catalogue = {
     load: load,

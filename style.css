@@ -814,3 +814,72 @@ html.is-sheet-open { overflow: hidden; }
   body::before, body::after, .site-header, .site-footer { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* ---------- Pages the server writes: one part, and lists of parts by type or car ---------- */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 0.75rem; color: var(--text-3); }
+.crumbs li { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.crumbs li + li::before { content: "/"; color: rgba(255, 255, 255, 0.28); }
+.crumbs a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text-2); text-decoration: none; }
+.crumbs [aria-current] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(100%, 22rem); }
+.part-main { padding: clamp(0.75rem, 3vw, 2rem) 0 clamp(3rem, 8vw, 6rem); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; margin-top: 0.75rem; }
+.part-media { min-width: 0; }
+.part-info { min-width: 0; }
+.part-title { margin-top: 0.8rem; font-family: var(--display); font-weight: 600; font-size: clamp(1.75rem, 6.6vw, 3rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
+.part .quick-price { font-size: clamp(2.2rem, 9vw, 3.2rem); }
+.part .quick-actions { max-width: 30rem; }
+.part-extra { margin-top: 0.9rem; }
+.part-extra a, .quick-page a, .cat-more a { color: var(--text); text-decoration: underline; text-decoration-color: var(--wine-line); text-underline-offset: 0.22em; }
+.quick-page { margin-top: 0.7rem; font-size: 0.88rem; }
+.quick-page a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.part-more { margin-top: clamp(2.75rem, 8vw, 5rem); }
+.part-more .h2 { margin-bottom: 1.25rem; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.chip-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.chip-link { display: inline-flex; align-items: center; gap: 0.55rem; min-height: var(--tap); padding: 0 1.05rem; border: 1px solid var(--hair); border-radius: 999px; background: var(--surf); font-size: 0.92rem; color: var(--text); text-decoration: none; transition: border-color 0.3s var(--ease), background 0.3s var(--ease); }
+.chip-link span { font-family: var(--mono); font-size: 0.75rem; color: var(--text-3); }
+.cat-top { padding-top: clamp(0.75rem, 3vw, 2rem); }
+.cat-title { margin-top: 0.9rem; }
+.cat-top .lead a, .page-hero .lead a { color: var(--text); text-decoration: underline; text-decoration-color: var(--wine-line); text-underline-offset: 0.22em; }
+.cat-body { padding-top: clamp(1.5rem, 4vw, 2.5rem); padding-bottom: clamp(3rem, 8vw, 6rem); }
+.cat-links + .cat-links, .results-body + .cat-links, .cat-more + .cat-links, .state + .cat-links { margin-top: clamp(2rem, 6vw, 3.5rem); }
+.cat-links-title { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; }
+.cat-links .chip-links { margin-top: 0.9rem; }
+.cat-more { margin-top: 1.25rem; color: var(--text-2); }
+@media (hover: hover) { .chip-link:hover { border-color: rgba(255, 255, 255, 0.4); background: var(--surf-3); } }
+@media (min-width: 52rem) {
+  .part { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; margin-top: 1.25rem; }
+  .part .quick-facts { margin-top: 0.25rem; }
+}
+
+/* ---------- Under the results: a part alert and the way to a wanted post ---------- */
+.after { margin-top: 1.5rem; padding: 1.5rem 1.4rem; border: 1px solid var(--hair-soft); border-radius: var(--r-lg); background: var(--surf); }
+.after-title { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; }
+.after-text { margin-top: 0.4rem; max-width: 34rem; color: var(--text-2); text-wrap: pretty; }
+.after-text strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.alert-row { margin-top: 1.1rem; max-width: 30rem; }
+.alert-line { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.45rem; }
+.alert-line .input { flex: 1 1 14rem; min-width: 0; }
+.alert-line .btn { flex: 0 0 auto; }
+.after-small { margin-top: 0.9rem; max-width: 34rem; font-size: 0.82rem; line-height: 1.45; color: var(--text-3); }
+.after-small a, .after-wanted a { color: var(--text); text-decoration: underline; text-decoration-color: var(--wine-line); text-underline-offset: 0.22em; }
+.after-done { max-width: 34rem; padding: 0.9rem 1.1rem; border: 1px solid var(--wine-line); border-radius: var(--r-md); background: rgba(109, 0, 26, 0.28); text-wrap: pretty; overflow-wrap: anywhere; }
+.after-done:focus { outline: none; }
+.after-wanted { margin-top: 1.1rem; color: var(--text-2); }
+.after-alert[hidden] + .after-done[hidden] + .after-wanted { margin-top: 0; }
+.after-wanted a { display: inline-block; padding: 0.6rem 0; }
+.confirm-form { margin-top: 1.5rem; }
+
+/* ---------- Wanted posts ---------- */
+.hunt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.hunt-list:empty { display: none; }
+.hunt { display: flex; flex-direction: column; min-width: 0; padding: 1.3rem 1.25rem 1.2rem; border: 1px solid var(--hair-soft); border-radius: var(--r-lg); background: var(--surf-2); box-shadow: inset 0 1px 1px var(--hi); }
+.hunt-part { font-family: var(--display); font-weight: 600; font-size: 1.3rem; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.hunt-car { margin-top: 0.4rem; color: var(--text-2); overflow-wrap: anywhere; }
+.hunt-note { margin-top: 0.7rem; font-size: 0.95rem; color: var(--text-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.hunt-facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 0.9rem; font-family: var(--mono); font-size: 0.75rem; color: var(--text-3); }
+.hunt-go { align-self: flex-start; margin-top: auto; }
+.hunt > :nth-last-child(2) { margin-bottom: 1.1rem; }
+.hunts .section-head { margin-bottom: 1.5rem; }
+@media (min-width: 40rem) { .hunt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .hunt-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+

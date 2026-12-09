@@ -114,11 +114,12 @@
         (item.note ? '<p class="quick-note-text">' + esc(item.note) + '</p>' : '') +
         '<p class="quick-price row-price">' + priceHTML(item) + '</p>' +
         '<div class="quick-actions">' +
-          (item.url ? '<a class="pill pill-red pill-lg quick-go" href="' + esc(item.url) + '"' + (newTab ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + goLabel(item) +
+          (item.url ? '<a class="pill pill-red pill-lg quick-go" href="' + esc(item.out || item.url) + '"' + (newTab ? ' target="_blank" rel="' + (isPrivate ? 'noopener noreferrer' : 'noopener') + '"' : '') + (PH.outAttrs ? PH.outAttrs(item) : '') + '>' + goLabel(item) +
             (newTab ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '<span class="pill-ic">' + svg(ARROW_OUT, 'i') + '</span></a>' : '') +
-          (item.url && !isPrivate ? '<button class="quick-share" type="button" data-share="' + esc(item.url) + '" aria-label="Share this part">' + svg(SHARE) + '</button>' : '') +
+          (item.page || (item.url && !isPrivate) ? '<button class="quick-share" type="button" data-share="' + esc(item.page ? location.origin + item.page : item.url) + '" aria-label="Share this part">' + svg(SHARE) + '</button>' : '') +
         '</div>' +
         '<p class="quick-small">' + (isPrivate ? 'You deal with the seller directly. PartHunter takes no cut.' : 'You buy from ' + esc(item.seller) + ' on their own store. PartHunter takes no cut.') + '</p>' +
+        (item.page ? '<p class="quick-page"><a href="' + esc(item.page) + '">Open this part\u2019s own page</a></p>' : '') +
       '</div>' +
       (more.length ? '<div class="quick-more"><h3 class="quick-more-title">More like this</h3><ul class="quick-rail">' + more.map(miniHTML).join('') + '</ul></div>' : '');
     quick.scrollTop = 0;
