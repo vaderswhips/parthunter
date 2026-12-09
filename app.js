@@ -115,6 +115,22 @@
     }
   }, true);
 
+  /* A photo that is already in the page when this script starts (a part's own page, a category
+     page) may have finished loading before the listeners above existed, so its load was never
+     heard and it would stay hidden. Those are shown now. One that already failed gets the words. */
+  function showLoaded(root) {
+    var imgs = (root || document).querySelectorAll('.plate img:not(.is-loaded)');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (!img.complete) continue;                       /* still loading: the listener will hear it */
+      if (img.naturalWidth > 0) img.classList.add('is-loaded');
+      else if (img.getAttribute('loading') !== 'lazy' && img.closest('.plate')) img.closest('.plate').textContent = 'No photo';
+    }
+  }
+  showLoaded();
+  window.addEventListener('load', function () { showLoaded(); });
+  window.addEventListener('pageshow', function () { showLoaded(); });   /* coming back with the Back button */
+
   /* Menu (phones): a panel of the header band that drops over the page. */
   var menuBtn = document.getElementById('menuBtn');
   var nav = document.getElementById('siteNav');
