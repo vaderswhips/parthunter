@@ -1,0 +1,9 @@
+{
+  "name": "parthunter",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "redis": "^4.7.0"
+  }
+}
