@@ -735,7 +735,13 @@ html.is-sheet-open { overflow: hidden; }
 .footer-col a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 0.92rem; color: var(--text-2); transition: color 0.3s var(--ease); }
 .footer-col a:hover { color: var(--text); }
 .footer-base { margin-top: 1.5rem; font-family: var(--mono); font-size: 0.72rem; color: var(--text-3); }
-@media (min-width: 56rem) { .footer-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+/* Wide screens: the blurb keeps a readable column of its own and the links take the rest, one row per group.
+   (The links used to claim their full one-line width first, which left the blurb a sliver.) */
+@media (min-width: 56rem) {
+  .footer-grid { grid-template-columns: minmax(15rem, 24rem) minmax(0, 1fr); column-gap: 3rem; align-items: end; }
+  .footer-cols { display: grid; justify-content: end; gap: 0; }
+  .footer-col { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+}
 
 /* ---------- motion ---------- */
 @keyframes spin-border { to { --spin: 360deg; } }
